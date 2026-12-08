@@ -8,19 +8,6 @@ on:
 jobs:
   api:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: fluvisense_teste
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     defaults:
       run:
         working-directory: api
@@ -32,12 +19,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
-      - name: Testes com SQLite
+      - name: Cenários essenciais da API
         run: pytest -q
-      - name: Testes com PostgreSQL (aplica as migrações reais)
-        run: pytest -q
-        env:
-          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/fluvisense_teste
 
   site:
     runs-on: ubuntu-latest

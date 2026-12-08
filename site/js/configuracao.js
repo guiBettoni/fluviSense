@@ -6,7 +6,7 @@ export const CONFIGURACAO = {
   centro: [-27.645, -48.67], // Palhoça/SC
   aproximacao: 12,
   api: {
-    // No próprio computador usa a API na porta 8001; fora dele, o endereço definido em index.html.
+    // O site usa a API local na porta 8001; abra-o em localhost no mesmo computador.
     endereco: ehLocal ? `http://${servidor}:8001/api` : configuracaoDaPagina.enderecoApi,
     intervaloAtualizacaoMs: Number(configuracaoDaPagina.intervaloAtualizacaoMs) || 15000,
   },

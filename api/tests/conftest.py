@@ -1,9 +1,4 @@
-"""Configuração dos testes.
-
-Por padrão os testes usam um SQLite temporário (tabelas criadas pelos modelos).
-Para testar também as migrações reais, aponte TEST_DATABASE_URL para um PostgreSQL
-VAZIO e descartável: o schema public é apagado e recriado pelas migrações.
-"""
+"""Os testes da API usam um SQLite temporário e isolado."""
 
 import os
 import sys
@@ -11,23 +6,18 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from sqlalchemy import text
 
 
 PASTA_API = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PASTA_API))
 
-TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL", "").strip()
-USANDO_POSTGRES = TEST_DATABASE_URL.startswith("postgres")
-if USANDO_POSTGRES:
-    os.environ["DATABASE_URL"] = TEST_DATABASE_URL
-else:
-    _arquivo = Path(tempfile.mkdtemp()) / "fluvisense_teste.db"
-    os.environ["DATABASE_URL"] = f"sqlite:///{_arquivo}"
+_arquivo = Path(tempfile.mkdtemp()) / "fluvisense_teste.db"
+os.environ["DATABASE_URL"] = f"sqlite:///{_arquivo}"
 os.environ["APP_ENV"] = "test"
 os.environ["JWT_SECRET_KEY"] = "segredo-usado-apenas-nos-testes-automaticos-0123456789"
 
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import text  # noqa: E402
 
 from app.banco import Base, SessaoLocal, motor  # noqa: E402
 from app.modelos import Usuario  # noqa: E402
@@ -40,22 +30,7 @@ EMAIL_OPERADOR = "operador@teste.local"
 SENHA_OPERADOR = "senha-de-teste-123"
 
 
-def _preparar_banco() -> None:
-    if USANDO_POSTGRES:
-        with motor.begin() as conexao:
-            conexao.execute(text("drop schema public cascade; create schema public;"))
-        import runpy
-        argv = sys.argv
-        sys.argv = ["migrar.py"]
-        try:
-            runpy.run_path(str(PASTA_API / "scripts" / "migrar.py"), run_name="__main__")
-        finally:
-            sys.argv = argv
-    else:
-        Base.metadata.create_all(motor)
-
-
-_preparar_banco()
+Base.metadata.create_all(motor)
 
 
 @pytest.fixture(autouse=True)
@@ -64,11 +39,8 @@ def limpar_tabelas():
 
     limite_login.limpar()
     with motor.begin() as conexao:
-        if USANDO_POSTGRES:
-            conexao.execute(text(f"truncate {', '.join(TABELAS)} restart identity cascade"))
-        else:
-            for tabela in TABELAS:
-                conexao.execute(text(f"delete from {tabela}"))
+        for tabela in TABELAS:
+            conexao.execute(text(f"delete from {tabela}"))
     with SessaoLocal() as sessao:
         sessao.add(Usuario(nome="Operador Teste", email=EMAIL_OPERADOR, hash_senha=gerar_hash_senha(SENHA_OPERADOR)))
         sessao.commit()

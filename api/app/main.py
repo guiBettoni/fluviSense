@@ -19,7 +19,7 @@ def _origens_permitidas() -> list[str]:
     return origens or ["*"]
 
 
-# Nomes das variáveis de ambiente no padrão usado pelo FastAPI e pelo Render.
+# Configurações lidas do ambiente.
 ambiente = os.getenv("APP_ENV", "development").strip().lower()
 origens_permitidas = _origens_permitidas()
 if ambiente in {"production", "prod"} and "*" in origens_permitidas:

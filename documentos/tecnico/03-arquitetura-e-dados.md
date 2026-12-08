@@ -1,6 +1,6 @@
 # Arquitetura e dados
 
-Os diagramas deste arquivo estão em Mermaid, um formato de texto que o GitHub mostra como imagem. Eles são a fonte: qualquer mudança começa aqui. As versões em PNG, usadas nos documentos Word, ficam em `documentos/tecnico/diagramas/` e são geradas por `documentos/gerar_documentos.py` com o mesmo conteúdo; casos de uso, classes e modelo de dados são desenhados na notação UML, que o Mermaid não oferece ([D11](04-decisoes.md#d11)). Os diagramas da versão 1 (Astah e MER de junho de 2026) não fazem parte deste repositório.
+Os diagramas deste arquivo estão em Mermaid, um formato de texto que o GitHub mostra como imagem. Eles são a fonte: qualquer mudança começa aqui. As versões em PNG, usadas nos documentos Word, ficam em `documentos/tecnico/diagramas/` e são geradas por `documentos/gerar_diagramas.py` com o mesmo conteúdo; casos de uso, classes e modelo de dados são desenhados na notação UML, que o Mermaid não oferece ([D11](04-decisoes.md#d11)). Os diagramas da versão 1 (Astah e MER de junho de 2026) não fazem parte deste repositório.
 
 ## Componentes
 
@@ -20,7 +20,7 @@ flowchart LR
     LG[servicos/limite_login.py<br/>bloqueio após senhas erradas]
     MSG[mensagens.py<br/>erros em português]
   end
-  DB[(PostgreSQL / Supabase)]
+  DB[(PostgreSQL local)]
   P -- GET /api/publico/pontos, /api/rios --> MAIN
   O -- token de operador --> MAIN
   S -- X-Chave-Sensor --> MAIN
@@ -34,7 +34,7 @@ flowchart LR
   R --> DB
 ```
 
-O site é estático (HTML, CSS e JS, sem etapa de compilação). Toda regra de validação e de classificação fica na API, em `servicos/medicoes.py`. O site só exibe o que a API calcula, então não existe uma segunda cópia da regra que possa ficar diferente.
+O site é estático (HTML, CSS e JS, sem etapa de compilação) e usa a API local. Toda regra de validação e de classificação fica na API, em `servicos/medicoes.py`. O site só exibe o que a API calcula, então não existe uma segunda cópia da regra que possa ficar diferente. As imagens dos mapas do OpenStreetMap e o VLibras continuam sendo carregados pela internet; os dados da aplicação ficam no PostgreSQL local.
 
 ### Organização do site
 
@@ -45,7 +45,7 @@ O site é estático (HTML, CSS e JS, sem etapa de compilação). Toda regra de v
 | `js/interface.js` | Componentes de interface: diálogo acessível (foco preso, Esc, não fecha formulário ao clicar fora), confirmação, aviso, botão ocupado, estados de carregando/vazio/erro, campos com erro |
 | `js/tema.js` | Tema claro/escuro: segue o sistema na primeira visita e guarda a escolha |
 | `js/icones.js` | Ícones de contorno em SVG, todos no mesmo traço |
-| `js/principal.js`, `configuracao.js` | Ponto de partida: liga as telas aos botões; endereço da API (local ou publicado) |
+| `js/principal.js`, `configuracao.js` | Ponto de partida: liga as telas aos botões; endereço da API local |
 | `js/api.js`, `dados.js`, `formatacao.js`, `estado.js` | Acesso à API, lista dos pontos carregados, formatação e estado da tela |
 | `js/mapa.js`, `painel.js`, `pontos.js`, `medicoes.js`, `simulacao.js`, `ocorrencias.js`, `auditoria.js`, `autenticacao.js`, `navegacao.js` | Uma tela ou função por arquivo |
 

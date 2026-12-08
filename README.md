@@ -1,8 +1,8 @@
 # FluviSense
 
-Rede de micropontos de leitura de rios em Palhoça/SC.
+Rede de leitura de rios em Palhoça/SC.
 
-Em cada ponto, um sensor instalado **acima** da água mede a distância até a superfície do rio. Quando a água sobe, essa distância diminui. O FluviSense:
+Em cada ponto, um sensor instalado **acima** da água mede a distância até a superfície do rio. O FluviSense:
 
 - registra essas medições;
 - confere se cada leitura é válida;
@@ -28,8 +28,8 @@ FluviSense - Projeto Integrador/
 │   ├── css/  js/  imagens/
 │   └── tests/              teste da interface no navegador
 ├── documentos/
-│   ├── gerar_documentos.py gera os diagramas PNG e os documentos Word a partir de tecnico/
-│   ├── entrega/            documentos para a faculdade (gerados; não edite à mão)
+│   ├── gerar_diagramas.py  gera os diagramas PNG a partir de tecnico/
+│   ├── entrega/            Documento de Requisitos e Documento de Projeto (Word)
 │   └── tecnico/            documentação técnica (a fonte), diagramas e capturas de tela
 └── .github/workflows/      testes automáticos no GitHub
 ```
@@ -39,13 +39,13 @@ FluviSense - Projeto Integrador/
 | Parte | Tecnologia |
 |---|---|
 | API | Python 3.11 ou mais novo (testado com 3.11, 3.12 e 3.13), FastAPI, SQLAlchemy 2, Pydantic 2 |
-| Banco | PostgreSQL (Supabase em produção; testado com PostgreSQL 16) |
+| Banco | PostgreSQL local (testado com PostgreSQL 16) |
 | Site | HTML, CSS e JavaScript, sem etapa de compilação. Visual no estilo Microsoft Fluent 2, com tema claro e escuro. Mapa com Leaflet |
 | Testes | pytest (API) e Playwright (interface) |
 
 ## Como executar no seu computador
 
-Pré-requisitos: Python 3.11 ou mais novo e um banco PostgreSQL (local ou um projeto Supabase de teste).
+Pré-requisitos: Python 3.11 ou mais novo e PostgreSQL instalado no computador.
 
 ### 1. Preparar a API (só na primeira vez)
 
@@ -61,7 +61,7 @@ copy .env.example .env              # no Mac/Linux: cp .env.example .env
 
 Abra o arquivo `api/.env` e preencha:
 
-- `DATABASE_URL`: a conexão com o PostgreSQL. No Supabase, use a opção **Session pooler**, no formato URI.
+- `DATABASE_URL`: use um usuário dedicado ao projeto, por exemplo `fluvisense_app`, e escolha uma senha local. O nome do banco deve ser `fluvisense`.
 - `JWT_SECRET_KEY`: um texto aleatório com pelo menos 32 caracteres. Para gerar um, rode:
 
   ```bash
@@ -70,46 +70,29 @@ Abra o arquivo `api/.env` e preencha:
 
   **Sem esse valor, a API não liga, de propósito.**
 
-Depois, crie as tabelas e o operador:
+Depois, crie o usuário PostgreSQL e o banco local pelo script; ele pedirá no terminal o usuário e a senha de administrador do PostgreSQL. A senha não aparece na tela e não é salva:
 
 ```bash
+python scripts/criar_banco.py
 python scripts/migrar.py
 python scripts/criar_operador.py --email voce@exemplo.com --nome "Seu nome"
 ```
 
-### 2. Ligar a API (terminal 1)
+O script cria o usuário da aplicação se ele ainda não existir e cria o banco `fluvisense` se ainda não existir. Ele não altera usuários já existentes nem apaga bancos. Se o usuário escolhido em `DATABASE_URL` já existir com outra senha, use um nome novo e dedicado para evitar alterar outros projetos locais.
 
-```bash
-cd api
-.venv\Scripts\activate
-uvicorn app.main:app --reload --port 8001
-```
+### 2. Iniciar o FluviSense
 
-A documentação interativa da API fica em http://localhost:8001/docs.
-
-### 3. Ligar o site (terminal 2)
-
-```bash
-cd site
-python -m http.server 8080
-```
-
-Abra http://localhost:8080. Em `localhost`, o site usa automaticamente a API em `http://localhost:8001/api`.
+Depois de preparar o banco e criar o operador, execute `iniciar_fluvisense.bat` na pasta principal do projeto. Ele abre a API e o site em janelas separadas e abre o navegador em http://localhost:8080. Feche as duas janelas para encerrar. A documentação da API fica em http://localhost:8001/docs.
 
 ## Testes
 
 Na pasta `api`, com o ambiente ativado:
 
 ```bash
-pytest                       # banco temporário SQLite
+pytest                       # 9 cenários essenciais, em SQLite temporário
 ```
 
-Para testar também as migrações num PostgreSQL de verdade, use um banco **descartável**: o teste apaga o conteúdo dele.
-
-```bash
-set TEST_DATABASE_URL=postgresql://usuario:senha@localhost:5432/fluvisense_teste   # Mac/Linux: export ...
-pytest
-```
+A suíte compacta cobre login e bloqueio, uma rota protegida, registro de medição, leitura inválida, separação entre simulado e real, preservação do histórico e proteções básicas do script de criação do banco. Ela não cobre todos os requisitos nem testa sensores ou rios reais. Resultados de uma suíte mais ampla executada anteriormente estão registrados como histórico em `documentos/tecnico/05-validacao.md`.
 
 Teste da interface (opcional). Ele grava rios, pontos e medições de teste, então use um banco **só para testes**, nunca o de produção:
 
@@ -128,16 +111,11 @@ As capturas de cada etapa ficam em `resultado/capturas`. Se o site não estiver 
 
 No GitHub, os testes rodam sozinhos a cada envio (`.github/workflows/testes.yml`).
 
-## Publicação (Render + Supabase)
+## Uso local
 
-1. **Faça backup do banco antes de qualquer migração:** `pg_dump "$DATABASE_URL" > backup.sql`.
-2. Rode `python scripts/migrar.py` com o `DATABASE_URL` de produção. As migrações criam tabelas, índices e restrições e ligam a RLS (005). A 006 troca os nomes das tabelas e colunas para português **sem apagar nenhum dado**: ela só renomeia. Para conferir o que já foi aplicado, use `python scripts/migrar.py --situacao`.
-3. No Render, configure o serviço da API:
-   - pasta raiz `api`;
-   - comando de início `uvicorn app.main:app --host 0.0.0.0 --port $PORT`;
-   - variáveis `DATABASE_URL`, `JWT_SECRET_KEY`, `APP_ENV=production` e `CORS_ORIGINS` (endereço do site). `JWT_EXPIRE_MINUTES` é opcional (padrão 480).
-4. Publique a API e o site **juntos**: o site novo só conversa com a API nova (as rotas e os campos agora têm nomes em português).
-5. No `site/index.html`, confira `enderecoApi` em `window.FLUVISENSE_CONFIGURACAO`. O serviço publicado no Render ainda se chama `hydrosys-api` (nome anterior do projeto); se ele for renomeado lá, troque o endereço aqui.
+O site, a API e o banco de dados são executados no seu computador; o projeto não depende de uma API ou banco hospedado. A configuração do site aponta para a API local em `http://localhost:8001/api`.
+
+O mapa carrega as imagens de ruas do OpenStreetMap e o VLibras carrega o recurso oficial pela internet. Esses recursos externos não recebem os dados do banco, mas precisam de conexão com a internet para aparecer.
 
 ## Sensor enviando medições
 
@@ -156,10 +134,21 @@ A chave só vale para o próprio ponto. Sem `medida_em`, vale o horário de rece
 
 | Documento | Para quê |
 |---|---|
-| `documentos/entrega/` | Documento de Requisitos e Documento de Projeto em Word, gerados a partir dos arquivos abaixo |
+| `documentos/entrega/` | Documento de Requisitos e Documento de Projeto em Word, para a faculdade, no formato dos documentos do PI I |
 | [Visão e escopo](documentos/tecnico/01-visao-e-escopo.md) | Problema, objetivo e o que o sistema faz |
 | [Requisitos](documentos/tecnico/02-requisitos.md) | Requisitos, regras e critérios de aceitação ligados aos testes |
 | [Arquitetura e dados](documentos/tecnico/03-arquitetura-e-dados.md) | Componentes, banco, diagramas e rotas da API |
 | [Decisões](documentos/tecnico/04-decisoes.md) | Por que cada escolha foi feita |
 | [Validação](documentos/tecnico/05-validacao.md) | Testes executados e resultados |
 
+### Atualizar os documentos Word e os diagramas
+
+Os documentos de `documentos/entrega/` são editados direto no Word (decisão [D21](documentos/tecnico/04-decisoes.md#d21)). Quando algo mudar no sistema, atualize primeiro a documentação técnica (`documentos/tecnico/`) e depois o trecho correspondente no Word.
+
+Os PNG de `documentos/tecnico/diagramas/` são gerados a partir dos diagramas em texto de `documentos/tecnico/03-arquitetura-e-dados.md`. Depois de mudar um diagrama, rode, na pasta do projeto:
+
+```bash
+python documentos/gerar_diagramas.py
+```
+
+O script precisa do Mermaid CLI (`npm install -g @mermaid-js/mermaid-cli`) e do Playwright (`pip install playwright` e `playwright install chromium`). Essas ferramentas só são necessárias para gerar os diagramas, não para rodar o sistema. Depois, troque a imagem no documento Word, se ela aparecer lá.

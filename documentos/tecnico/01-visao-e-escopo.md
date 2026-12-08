@@ -8,7 +8,7 @@ Um ponto só não mostra o que acontece em trechos menores, como canais e afluen
 
 ## Proposta
 
-O FluviSense monta uma rede de **micropontos de leitura**. Em cada ponto, um sensor ultrassônico barato, instalado acima da água (numa ponte ou num poste na margem), mede a distância até a superfície do rio. O sistema:
+O FluviSense monta uma rede de **micropontos de leitura**. Em cada ponto, um sensor ultrassônico, instalado acima da água, mede a distância até a superfície do rio. O sistema:
 
 - guarda as medições;
 - confere se cada leitura é válida;

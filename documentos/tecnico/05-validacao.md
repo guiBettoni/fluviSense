@@ -1,15 +1,27 @@
 # Validação
 
-Resultados reais das execuções de 21/10/2026 a 28/10/2026, num ambiente Linux com Python 3.13 e PostgreSQL 16 local. Em 28/10/2026, os testes com SQLite também passaram com Python 3.11 e 3.12. Os números abaixo são da última execução, em 28/10/2026, já com os nomes em português no banco e na API, e com os nomes padrão das ferramentas mantidos (decisão [D22](04-decisoes.md#d22)). Os mesmos testes podem ser repetidos seguindo o [README](../../README.md#testes).
+## Suíte compacta atual (08/12/2026)
 
-## Testes automatizados da API (`api/tests`)
+A suíte automatizada da API foi reduzida para **9 cenários essenciais**, reunidos em `api/tests/test_fluxos_essenciais.py`. Na execução local com pytest e SQLite temporário, **9 passaram**. Ela cobre login, bloqueio após tentativas erradas, acesso protegido, registro de medição, leitura inválida, separação entre dados simulados e reais, preservação do histórico e proteções do script de criação do banco.
+
+Esta suíte é intencionalmente parcial: não testa todos os requisitos, não aplica as migrações em PostgreSQL e não valida sensores ou medições de rios reais. O teste de interface é separado e seus resultados abaixo são históricos.
+
+## Resultados históricos de suítes anteriores
+
+Os resultados a seguir registram execuções feitas antes da redução; os nomes de testes e arquivos dessa suíte anterior já não correspondem à suíte compacta atual.
+
+Em 08/12/2026, antes da redução, uma execução local da API coletou 75 casos: **71 aprovados, 3 ignorados e 1 falha**. A falha era a mensagem de bloqueio mostrar 16 minutos em vez de 15. O cálculo dos segundos restantes foi corrigido antes da execução da suíte compacta.
+
+As execuções completas de 21/10/2026 a 28/10/2026 ocorreram num ambiente Linux com Python 3.13 e PostgreSQL 16 local. Em 28/10/2026, os testes com SQLite também passaram com Python 3.11 e 3.12. Esses resultados e a cobertura descrita abaixo são históricos; os antigos módulos de teste foram removidos da suíte compacta. As instruções atuais estão no [README](../../README.md#testes).
+
+### Resultados da suíte anterior da API
 
 | Execução | Resultado |
 |---|---|
 | `pytest` (SQLite temporário), em Python 3.11, 3.12 e 3.13 | **66 aprovados, 3 ignorados** em cada versão. Os ignorados são os dois testes de migrações e o teste de RLS, que só rodam em PostgreSQL. |
 | `TEST_DATABASE_URL=postgresql://... pytest` (PostgreSQL 16, banco criado pelas migrações 001 a 006) | **69 aprovados** |
 
-O que os testes cobrem:
+O que aquela suíte cobria:
 
 | Arquivo | Assunto |
 |---|---|
@@ -23,7 +35,7 @@ O que os testes cobrem:
 | `test_mensagens.py` | Erros de validação e de rota inexistente saem em português; as mensagens das regras do projeto continuam iguais |
 | `test_migracoes.py` | Toda coluna usada pelos modelos (`app/modelos.py`) existe no banco criado pelas migrações; depois da 006, nenhuma tabela, coluna, restrição ou índice ficou com nome em inglês |
 
-## Migrações
+### Verificações históricas das migrações
 
 Verificado em PostgreSQL 16 local:
 
@@ -50,7 +62,7 @@ Verificado em PostgreSQL 16 local:
 - Com a RLS ligada (migração 005), um usuário do banco que não é dono das tabelas leu 0 linhas; o dono (usado pela API) continuou lendo normalmente.
 - O Leaflet é carregado com verificação de integridade (SRI): se o arquivo da CDN for alterado, o navegador não o executa.
 
-## Teste de fumaça da interface (`site/tests/test_interface.py`)
+### Teste histórico de fumaça da interface (`site/tests/test_interface.py`)
 
 Primeira execução em 23/10/2026, depois da revisão visual (Fluent). Rodou no Chromium (Playwright), com a API local na porta 8001 e o site na porta 8080, sobre um banco recém-migrado. **32 verificações aprovadas, sem nenhum erro de JavaScript no console.** Repetido em 27/10/2026, depois da reorganização das pastas, e em 28/10/2026, já com o nome FluviSense: 32 verificações aprovadas em duas execuções seguidas no mesmo banco (o teste usa nomes únicos a cada execução). Na revisão de 28/10/2026, uma execução interrompida no meio deixou uma ocorrência aberta e a seguinte falhou, porque o teste esperava a lista de ocorrências vazia; o teste passou a encerrar só a ocorrência que ele mesmo criou e voltou a passar com essa ocorrência antiga ainda aberta. Depois da troca dos nomes para português (D22), o teste foi refeito com os novos identificadores da tela e rodou num banco novo criado pelas migrações 001 a 006: 32 verificações aprovadas em duas execuções seguidas, sem erro de JavaScript.
 

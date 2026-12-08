@@ -1,48 +1,27 @@
-"""Gera os PNG dos diagramas e os documentos Word de entrega a partir da documentação técnica.
+"""Gera os PNG dos diagramas a partir da documentação técnica.
 
-A fonte de tudo são os arquivos Markdown de documentos/tecnico (decisões D11 e D21):
-- os diagramas Mermaid de 03-arquitetura-e-dados.md viram os PNG de documentos/tecnico/diagramas;
-- 02-requisitos.md vira o Documento de Requisitos;
-- 01-visao-e-escopo.md + 03-arquitetura-e-dados.md + 05-validacao.md viram o Documento de Projeto.
+A fonte dos diagramas são os blocos Mermaid de documentos/tecnico/03-arquitetura-e-dados.md
+(decisão D11). Eles viram os PNG de documentos/tecnico/diagramas, usados nos documentos de entrega.
+Para mudar um diagrama, edite o Markdown e rode este script de novo.
 
-Por isso, nunca corrija o Word à mão: corrija o Markdown e rode este script de novo.
-
-Ferramentas necessárias (só para quem for gerar os documentos, não para rodar o sistema):
-- pandoc (https://pandoc.org);
+Ferramentas necessárias (só para quem for gerar os diagramas, não para rodar o sistema):
 - Mermaid CLI (`npm install -g @mermaid-js/mermaid-cli`, comando `mmdc`);
 - Playwright para Python (`pip install playwright` e `playwright install chromium`).
 
 Uso, a partir da pasta do projeto:
-    python documentos/gerar_documentos.py            # diagramas e documentos Word
-    python documentos/gerar_documentos.py --diagramas  # só os PNG
+    python documentos/gerar_diagramas.py
 """
-import argparse
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent
 TECNICO = DOCS / "tecnico"
 DIAGRAMAS = TECNICO / "diagramas"
-ENTREGA = DOCS / "entrega"
 ARQUITETURA = TECNICO / "03-arquitetura-e-dados.md"
-
-AUTOR = "Guilherme Bettoni Matiuzzi Pavão"
-SUBTITULO = "Projeto Integrador · Análise e Desenvolvimento de Sistemas · FMP"
-DATA = "Outubro de 2026"
-
-DOCUMENTOS = [
-    ("FluviSense - Documento de Requisitos.docx", "FluviSense: Documento de Requisitos", ["02-requisitos.md"]),
-    ("FluviSense - Documento de Projeto.docx", "FluviSense: Documento de Projeto",
-     ["01-visao-e-escopo.md", "03-arquitetura-e-dados.md", "05-validacao.md"]),
-]
-
-
-# ---------------------------------------------------------------- leitura dos blocos Mermaid
 
 def blocos_mermaid(texto: str) -> list[str]:
     return re.findall(r"```mermaid\n(.*?)```", texto, flags=re.S)
@@ -283,148 +262,8 @@ def gerar_diagramas():
 
 # ---------------------------------------------------------------- documentos Word
 
-FILTRO_LUA = r"""
--- Blocos Mermaid viram a imagem PNG correspondente; links para outros .md viram só texto.
-local function nome(texto)
-  local primeira = texto:match("^%s*(%S+)")
-  if primeira == "erDiagram" then return "modelo-dados" end
-  if primeira == "classDiagram" then return "classes" end
-  if primeira == "sequenceDiagram" then return "fluxo-medicao" end
-  if texto:find("Visitante") then return "casos-de-uso" end
-  return "componentes"
-end
-local legendas = {
-  ["componentes"] = "Componentes do sistema",
-  ["modelo-dados"] = "Modelo de dados",
-  ["classes"] = "Diagrama de classes",
-  ["casos-de-uso"] = "Diagrama de casos de uso",
-  ["fluxo-medicao"] = "Fluxo de uma medição",
-}
-function CodeBlock(el)
-  if el.classes[1] == "mermaid" then
-    local n = nome(el.text)
-    local imagem = pandoc.Image({pandoc.Str(legendas[n])}, "diagramas/" .. n .. ".png")
-    if pandoc.Figure then
-      return pandoc.Figure(pandoc.Plain({imagem}), {pandoc.Str(legendas[n])})
-    end
-    return pandoc.Para({imagem})
-  end
-end
-function Table(tbl)
-  -- Tabelas ocupam a largura da página; cada coluna recebe largura proporcional ao seu texto.
-  local n = #tbl.colspecs
-  local soma = {}
-  for i = 1, n do soma[i] = 4 end
-  local function contar(linhas)
-    for _, linha in ipairs(linhas) do
-      for i, celula in ipairs(linha.cells) do
-        if i <= n then soma[i] = soma[i] + math.min(#pandoc.utils.stringify(celula.contents), 160) end
-      end
-    end
-  end
-  contar(tbl.head.rows)
-  for _, corpo in ipairs(tbl.bodies) do contar(corpo.body) end
-  local total = 0
-  for i = 1, n do soma[i] = math.sqrt(soma[i]); total = total + soma[i] end
-  for i = 1, n do
-    local largura = math.max(soma[i] / total, 0.08)
-    tbl.colspecs[i] = {tbl.colspecs[i][1], largura}
-  end
-  return tbl
-end
-function Link(el)
-  if el.target:match("%.md") then return el.content end
-end
-function Para(el)
-  -- Nota sobre a fonte dos diagramas: só faz sentido para quem lê o Markdown.
-  if pandoc.utils.stringify(el):match("^Os diagramas deste arquivo estão em Mermaid") then return {} end
-  -- Imagem sozinha no parágrafo (as capturas de tela) ganha legenda com o texto alternativo.
-  if #el.content == 1 and el.content[1].t == "Image" and pandoc.Figure then
-    local imagem = el.content[1]
-    return pandoc.Figure(pandoc.Plain({imagem}), {pandoc.Str(pandoc.utils.stringify(imagem.caption))})
-  end
-end
-"""
-
-
-# Estilos que o pandoc cria com nome em inglês. Os estilos padrão do Word (Título 1, Normal etc.)
-# já aparecem traduzidos no Word em português; estes não, porque não são do Word.
-ESTILOS_EM_PORTUGUES = {
-    "First Paragraph": "Primeiro parágrafo",
-    "Compact": "Compacto",
-    "Image Caption": "Legenda da imagem",
-    "Captioned Figure": "Figura com legenda",
-    "Figure": "Figura",
-    "Table Caption": "Legenda da tabela",
-    "Author": "Autor",
-    "Date": "Data",
-    "Abstract": "Resumo",
-    "Abstract Title": "Título do resumo",
-    "Source Code": "Código-fonte",
-    "Verbatim Char": "Código no texto",
-    "Definition": "Definição",
-    "Definition Term": "Termo definido",
-    "Section Number": "Número da seção",
-}
-
-
-def ajustar_word(docx: Path):
-    """Acertos que o pandoc não faz sozinho.
-
-    - pede ao Word para montar o sumário ao abrir (o pandoc deixa o campo vazio);
-    - deixa o idioma do documento todo em português do Brasil;
-    - traduz os nomes dos estilos criados pelo pandoc;
-    - declara o tipo das imagens PNG, como o Word espera.
-    """
-    with zipfile.ZipFile(docx) as origem:
-        conteudo = {nome: origem.read(nome) for nome in origem.namelist()}
-    ajustes = conteudo["word/settings.xml"].decode("utf-8")
-    if "w:updateFields" not in ajustes:
-        ajustes = re.sub(r"(<w:settings[^>]*>)", r'\1<w:updateFields w:val="true" />', ajustes, count=1)
-    ajustes = re.sub(r'(<w:themeFontLang w:val=")[^"]*(")', r"\1pt-BR\2", ajustes)
-    conteudo["word/settings.xml"] = ajustes.encode("utf-8")
-    estilos = conteudo["word/styles.xml"].decode("utf-8")
-    estilos = re.sub(r'w:eastAsia="en-US"', 'w:eastAsia="pt-BR"', estilos)
-    for ingles, portugues in ESTILOS_EM_PORTUGUES.items():
-        estilos = estilos.replace(f'<w:name w:val="{ingles}" />', f'<w:name w:val="{portugues}" />')
-    conteudo["word/styles.xml"] = estilos.encode("utf-8")
-    tipos = conteudo["[Content_Types].xml"].decode("utf-8")
-    if 'Extension="png"' not in tipos:
-        tipos = tipos.replace("<Default ", '<Default Extension="png" ContentType="image/png" /><Default ', 1)
-        conteudo["[Content_Types].xml"] = tipos.encode("utf-8")
-    with zipfile.ZipFile(docx, "w", zipfile.ZIP_DEFLATED) as destino:
-        for nome, dados in conteudo.items():
-            destino.writestr(nome, dados)
-
-
-def gerar_word():
-    pandoc = shutil.which("pandoc")
-    if not pandoc:
-        sys.exit("Comando pandoc não encontrado. Instale em https://pandoc.org/installing.html")
-    with tempfile.TemporaryDirectory() as tmp:
-        filtro = Path(tmp) / "filtro.lua"
-        filtro.write_text(FILTRO_LUA, encoding="utf-8")
-        for arquivo, titulo, fontes in DOCUMENTOS:
-            subprocess.run([
-                pandoc, *[str(TECNICO / f) for f in fontes],
-                "-o", str(ENTREGA / arquivo),
-                "--from", "gfm", "--toc", "--toc-depth=2",
-                "--lua-filter", str(filtro),
-                "--resource-path", str(TECNICO),
-                "-M", f"title={titulo}", "-M", f"subtitle={SUBTITULO}", "-M", f"author={AUTOR}", "-M", f"date={DATA}",
-                "-M", "lang=pt-BR", "-M", "toc-title=Sumário",
-            ], check=True)
-            ajustar_word(ENTREGA / arquivo)
-            print(f"documento: {arquivo}")
-
-
 def main():
-    parser = argparse.ArgumentParser(description="Gera os diagramas e os documentos Word do FluviSense.")
-    parser.add_argument("--diagramas", action="store_true", help="Gera só os PNG dos diagramas.")
-    args = parser.parse_args()
     gerar_diagramas()
-    if not args.diagramas:
-        gerar_word()
 
 
 if __name__ == "__main__":

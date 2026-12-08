@@ -7,6 +7,7 @@ A contagem fica na memória do processo: é simples e suficiente para uma API co
 Se a API for reiniciada, a contagem recomeça.
 """
 
+import math
 import threading
 import time
 from dataclasses import dataclass, field
@@ -37,7 +38,7 @@ def segundos_bloqueado(email: str, endereco: str) -> int:
         if not registro:
             return 0
         restante = registro.bloqueado_ate - _agora()
-        return max(0, int(restante) + 1) if restante > 0 else 0
+        return max(0, math.ceil(restante)) if restante > 0 else 0
 
 
 def registrar_erro(email: str, endereco: str) -> None:

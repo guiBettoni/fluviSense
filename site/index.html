@@ -376,10 +376,9 @@
   </section>
 
   <script>
-    // Endereço da API publicada. Em localhost o site usa http://localhost:8001/api (ver js/configuracao.js).
-    // Atenção: o serviço no Render ainda se chama hydrosys-api (nome anterior do projeto). Se ele for renomeado, troque o endereço aqui.
+    // O projeto roda localmente; em localhost, js/configuracao.js usa a API na porta 8001.
     window.FLUVISENSE_CONFIGURACAO = {
-      enderecoApi: "https://hydrosys-api.onrender.com/api",
+      enderecoApi: "http://localhost:8001/api",
       intervaloAtualizacaoMs: 15000
     };
   </script>
