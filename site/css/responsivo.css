@@ -1,7 +1,7 @@
 /* Adaptação para telas menores. Pontos de quebra: 1200, 1024, 768 e 560 px. */
 
 @media (max-width: 1200px) {
-  .recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inicio-pontos-rede { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .numeros-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -15,7 +15,7 @@
   .moldura-conteudo { padding: var(--espaco-5); }
   .duas-colunas { grid-template-columns: 1fr; }
   .destaque-grade { grid-template-columns: 1fr; }
-  .destaque-imagem { display: none; }
+  .destaque-imagem { aspect-ratio: 16 / 9; }
   .mapa-estrutura { grid-template-columns: 1fr; height: auto; }
   .mapa-tela { height: 55vh; }
   .mapa-lateral { border-left: 0; border-top: 1px solid var(--cor-borda-3); }
@@ -55,7 +55,13 @@
   .conteiner { padding: 0 var(--espaco-4); }
   .destaque { padding-top: var(--espaco-8); padding-bottom: var(--espaco-6); }
   .destaque h1 { font-size: var(--tamanho-titulo); line-height: var(--linha-titulo); }
+  .destaque-imagem { aspect-ratio: 16 / 10; }
   .inicio-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inicio-metrica { min-height: 88px; padding: var(--espaco-3) var(--espaco-4); }
+  .inicio-metrica:nth-child(3) { border-top: 1px solid var(--cor-borda-3); border-left: 0; }
+  .inicio-metrica:nth-child(4) { border-top: 1px solid var(--cor-borda-3); }
+  .inicio-metrica .numero-valor { font-size: 30px; }
+  .inicio-pontos-rede { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form-grade { grid-template-columns: 1fr; }
   .lista-detalhes { grid-template-columns: 1fr; }
   .barra-ferramentas .campo { min-width: 0; flex: 1 1 100%; }
@@ -78,8 +84,10 @@
 
 @media (max-width: 560px) {
   .numeros-grade { grid-template-columns: 1fr; }
-  .recursos { grid-template-columns: 1fr; }
-  .mapa-lateral-topo .filtros { grid-template-columns: 1fr; }
+  .inicio-pontos-rede { grid-template-columns: 1fr; }
+  .clima-grade { grid-template-columns: 1fr; }
+  .historico-periodos { width: 100%; justify-content: space-between; }
+  .historico-periodos button { flex: 1; padding-left: var(--espaco-2); padding-right: var(--espaco-2); }
   .dialogo-fundo { padding: 0; place-items: end stretch; }
   .dialogo, .dialogo.largo { width: 100%; max-height: 92vh; border-radius: var(--raio-gg) var(--raio-gg) 0 0; }
   .dialogo-cabecalho, .dialogo-corpo, .dialogo-rodape { padding-left: var(--espaco-4); padding-right: var(--espaco-4); }

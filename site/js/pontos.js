@@ -120,7 +120,7 @@ export async function excluirRio(id) {
 
 export async function salvarRio(formulario, id) {
   limparErros(formulario);
-  const corpo = { nome: valorCampo('rio-nome'), observacoes: valorCampo('rio-observacoes') || null };
+  const corpo = { nome: valorCampo('rio-nome').normalize('NFC'), observacoes: valorCampo('rio-observacoes') || null };
   if (corpo.nome.length < 2) {
     marcarErro('rio-nome', 'Informe o nome do rio (pelo menos 2 letras).');
     focarPrimeiroErro(formulario);

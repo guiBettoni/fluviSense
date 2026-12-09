@@ -13,6 +13,9 @@ import {
 
 const COLUNAS = 7;
 let ultimasMedicoes = [];
+let periodoHistorico = '7d';
+const PERIODOS_MS = { '24h': 24 * 60 * 60 * 1000, '3d': 3 * 24 * 60 * 60 * 1000, '7d': 7 * 24 * 60 * 60 * 1000, '30d': 30 * 24 * 60 * 60 * 1000 };
+let versaoGrafico = 0;
 
 export async function mostrarAbaMedicoes() {
   const seletor = document.getElementById('historico-ponto');
@@ -76,16 +79,81 @@ export async function carregarHistorico() {
       <td data-label="Referência" class="num">${formatarCm(m.referencia_cm)}</td>
       <td data-label="Registrado por"><span class="texto-pequeno texto-secundario">${escaparHtml(m.registrada_por || (m.origem === 'sensor' ? 'Dispositivo' : '–'))}</span></td>
     </tr>`).join('');
-  if (grafico) {
-    // A API devolve da mais nova para a mais antiga; o gráfico precisa da ordem do tempo.
-    const emOrdem = [...ultimasMedicoes].reverse().filter(m => m.validade !== 'invalida');
-    grafico.innerHTML = graficoLinha(emOrdem.map(m => ({
-      valor: m.distancia_cm,
-      classe: m.validade,
-      horario: horarioCurto(m.medida_em),
-      rotulo: `${formatarDataHora(m.medida_em)} · ${formatarCm(m.distancia_cm)} · ${NOMES_VALIDADE[m.validade]}`,
-    })), { rotulo: `Distância medida no ponto ${buscarPonto(pontoId)?.codigo || ''}` });
+  await carregarGraficoHistorico(pontoId, modo);
+}
+
+export function selecionarPeriodoHistorico(periodo) {
+  if (!Object.prototype.hasOwnProperty.call(PERIODOS_MS, periodo)) return;
+  periodoHistorico = periodo;
+  document.querySelectorAll('[data-periodo]').forEach(botao => {
+    botao.setAttribute('aria-pressed', String(botao.dataset.periodo === periodoHistorico));
+  });
+  const pontoId = valorCampo('historico-ponto');
+  if (pontoId) carregarGraficoHistorico(pontoId, valorCampo('historico-modo') || 'real');
+}
+
+async function carregarGraficoHistorico(pontoId, modo) {
+  const grafico = document.getElementById('historico-grafico');
+  if (!grafico) return;
+  const versao = ++versaoGrafico;
+  grafico.innerHTML = blocoCarregando('Carregando período...');
+  try {
+    const medicoes = await carregarMedicoesDoPeriodo(pontoId, modo, periodoHistorico);
+    if (versao !== versaoGrafico) return;
+    desenharGraficoHistorico(medicoes, pontoId);
+  } catch (erro) {
+    if (versao === versaoGrafico) grafico.innerHTML = blocoErro(erro.message, 'carregarHistorico()');
   }
+}
+
+async function carregarMedicoesDoPeriodo(pontoId, modo, periodo) {
+  const fim = Date.now();
+  const inicio = fim - PERIODOS_MS[periodo];
+  const limiteApi = 2000;
+  const faixaMinimaMs = 60 * 1000;
+
+  async function carregarFaixa(desde, ate) {
+    const medicoes = await api.medicoes(pontoId, {
+      modo,
+      desde: new Date(desde).toISOString(),
+      ate: new Date(ate).toISOString(),
+      limite: limiteApi,
+    });
+    if (medicoes.length < limiteApi) return medicoes;
+    if (ate - desde <= faixaMinimaMs) {
+      throw new Error('Há mais de 2.000 medições em um minuto; reduza a frequência de dados para exibir esse intervalo.');
+    }
+    const meio = Math.floor((desde + ate) / 2);
+    const [anteriores, posteriores] = await Promise.all([
+      carregarFaixa(desde, meio),
+      carregarFaixa(meio, ate),
+    ]);
+    return [...anteriores, ...posteriores];
+  }
+
+  const medicoes = await carregarFaixa(inicio, fim);
+  return [...new Map(medicoes.map(medicao => [medicao.id, medicao])).values()]
+    .sort((a, b) => new Date(a.medida_em) - new Date(b.medida_em));
+}
+
+function desenharGraficoHistorico(medicoes, pontoId) {
+  const grafico = document.getElementById('historico-grafico');
+  if (!grafico) return;
+  // A API devolve da mais nova para a mais antiga; as faixas são ordenadas antes do gráfico.
+  const emOrdem = medicoes.filter(m => {
+    const horario = new Date(m.medida_em).getTime();
+    return m.validade !== 'invalida' && Number.isFinite(horario);
+  });
+  if (!emOrdem.length) {
+    grafico.innerHTML = `<p class="texto-apagado">Sem medições no período selecionado (${periodoHistorico}).</p>`;
+    return;
+  }
+  grafico.innerHTML = graficoLinha(emOrdem.map(m => ({
+    valor: m.distancia_cm,
+    classe: m.validade,
+    horario: horarioCurto(m.medida_em),
+    rotulo: `${formatarDataHora(m.medida_em)} · ${formatarCm(m.distancia_cm)} · ${NOMES_VALIDADE[m.validade]}`,
+  })), { rotulo: `Distância medida no ponto ${buscarPonto(pontoId)?.codigo || ''}` });
 }
 
 export function exportarHistorico() {

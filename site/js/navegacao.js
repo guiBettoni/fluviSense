@@ -1,7 +1,7 @@
 // Navegação entre as páginas (início, mapa, login, painel) e entre as abas do painel.
 import { sessao } from './api.js';
 import { estadoTela } from './estado.js';
-import { iniciarMapa, mostrarMapa, mostrarNumerosInicio } from './mapa.js';
+import { iniciarMapa, mostrarMapa, mostrarNumerosInicio, prepararFocoPonto } from './mapa.js?v=20261208-5';
 import { mostrarPainel } from './painel.js';
 import { mostrarAbaPontos } from './pontos.js';
 import { mostrarAbaMedicoes } from './medicoes.js';
@@ -10,6 +10,7 @@ import { mostrarOcorrencias } from './ocorrencias.js';
 import { mostrarAuditoria } from './auditoria.js';
 import { mostrarOperador } from './autenticacao.js';
 import { avisar, fecharDialogo } from './interface.js';
+import { carregarClima } from './clima.js?v=20261209-1';
 
 const ABAS = {
   situacao: { titulo: 'Situação dos pontos', mostrar: mostrarPainel },
@@ -54,7 +55,10 @@ export function irPara(pagina, { mudarEndereco = true } = {}) {
   estadoTela.pagina = pagina;
   alternarMenu(false);
   if (mudarEndereco && window.location.hash !== `#${pagina}`) window.history.pushState(null, '', `#${pagina}`);
-  if (pagina === 'inicio') mostrarNumerosInicio();
+  if (pagina === 'inicio') {
+    mostrarNumerosInicio();
+    carregarClima();
+  }
   if (pagina === 'mapa') {
     iniciarMapa();
     setTimeout(mostrarMapa, 60);
@@ -67,6 +71,11 @@ export function irPara(pagina, { mudarEndereco = true } = {}) {
   }
   if (pagina === 'login') setTimeout(() => document.getElementById('login-email')?.focus(), 50);
   window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+export function abrirPontoNoMapa(id) {
+  prepararFocoPonto(id);
+  irPara('mapa');
 }
 
 export function mostrarAba(aba) {

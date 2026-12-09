@@ -140,6 +140,7 @@ A chave só vale para o próprio ponto. Sem `medida_em`, vale o horário de rece
 | [Arquitetura e dados](documentos/tecnico/03-arquitetura-e-dados.md) | Componentes, banco, diagramas e rotas da API |
 | [Decisões](documentos/tecnico/04-decisoes.md) | Por que cada escolha foi feita |
 | [Validação](documentos/tecnico/05-validacao.md) | Testes executados e resultados |
+| [Guia de estudo e uso](documentos/tecnico/06-guia-de-estudo-e-uso.md) | Explicação do sistema, tutorial das telas e respostas para a apresentação |
 
 ### Atualizar os documentos Word e os diagramas
 

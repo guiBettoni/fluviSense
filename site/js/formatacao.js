@@ -28,7 +28,7 @@ export function plural(quantidade, singular, formaPlural) {
 
 // Troca os caracteres especiais do HTML, para que um texto digitado nunca vire código na página.
 export function escaparHtml(texto) {
-  return String(texto ?? '')
+  return String(texto ?? '').normalize('NFC')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')

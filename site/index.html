@@ -23,8 +23,8 @@
   <link rel="stylesheet" href="css/base.css?v=20261028" />
   <link rel="stylesheet" href="css/componentes.css?v=20261028" />
   <link rel="stylesheet" href="css/estrutura.css?v=20261028" />
-  <link rel="stylesheet" href="css/paginas.css?v=20261028" />
-  <link rel="stylesheet" href="css/responsivo.css?v=20261028" />
+  <link rel="stylesheet" href="css/paginas.css?v=20261208-5" />
+  <link rel="stylesheet" href="css/responsivo.css?v=20261208-5" />
 </head>
 <body>
   <a class="pular-conteudo" href="#conteudo" onclick="focarConteudo(event)">Pular para o conteúdo</a>
@@ -57,16 +57,22 @@
               <button class="botao grande" type="button" onclick="irPara('login')">Área do operador</button>
             </div>
           </div>
-          <div class="destaque-imagem" aria-hidden="true"><img src="imagens/fluvisense-marca.png" alt="" /></div>
+          <figure class="destaque-imagem">
+            <img src="imagens/rio-cubatao-ponte.jpg" alt="Ponte sobre o Rio Cubatão na região da Guarda do Cubatão." />
+            <figcaption class="destaque-foto-card">
+                <strong>Rio Cubatão</strong>
+                <span>Guarda do Cubatão · Palhoça, SC</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
       <section class="conteiner" aria-label="Resumo do monitoramento">
-        <div class="inicio-numeros">
-          <div class="cartao numero-bloco"><span class="numero-icone"><span data-icone="sensor"></span></span><span class="numero-valor" id="inicio-pontos">–</span><span class="numero-rotulo">Pontos ativos</span></div>
-          <div class="cartao numero-bloco"><span class="numero-icone"><span data-icone="agua"></span></span><span class="numero-valor" id="inicio-rios">–</span><span class="numero-rotulo">Rios</span></div>
-          <div class="cartao numero-bloco bom"><span class="numero-icone"><span data-icone="sucesso"></span></span><span class="numero-valor" id="inicio-atual">–</span><span class="numero-rotulo">Com dado atual</span></div>
-          <div class="cartao numero-bloco neutro"><span class="numero-icone"><span data-icone="relogio"></span></span><span class="numero-valor" id="inicio-sem-atual">–</span><span class="numero-rotulo">Sem dado atual</span></div>
+        <div class="inicio-numeros" role="group" aria-label="Resumo dos pontos e medições reais">
+          <div class="inicio-metrica"><span class="numero-valor" id="inicio-pontos">–</span><span class="numero-rotulo">Pontos ativos</span></div>
+          <div class="inicio-metrica"><span class="numero-valor" id="inicio-rios">–</span><span class="numero-rotulo">Rios</span></div>
+          <div class="inicio-metrica"><span class="numero-valor" id="inicio-atual">–</span><span class="numero-rotulo">Com dado atual</span></div>
+          <div class="inicio-metrica"><span class="numero-valor" id="inicio-sem-atual">–</span><span class="numero-rotulo">Sem dado atual</span></div>
         </div>
         <div class="legenda" style="margin-top: var(--espaco-4); margin-bottom: var(--espaco-2)" aria-label="Legenda das situações">
           <span><i class="bolinha verde"></i>Normal</span>
@@ -77,18 +83,29 @@
         </div>
       </section>
 
+      <section class="secao conteiner" aria-labelledby="inicio-clima-titulo">
+        <div class="cartao clima-cartao">
+          <div class="cartao-cabecalho">
+            <div>
+              <h2 id="inicio-clima-titulo">Condições climáticas — Palhoça, SC</h2>
+              <p>Estimativas meteorológicas da Open-Meteo; não são medições dos sensores dos rios.</p>
+            </div>
+          </div>
+          <div class="cartao-corpo clima-conteudo" id="clima-conteudo-inicio" aria-live="polite" aria-busy="true">
+            <p class="texto-apagado">Carregando condições climáticas...</p>
+          </div>
+        </div>
+      </section>
+
       <section class="secao conteiner">
         <div class="secao-topo">
-          <h2>Como funciona</h2>
-          <p>Medir, conferir, mostrar e registrar.</p>
+          <h2>Rede de monitoramento em Palhoça</h2>
+          <p>Pontos de referência em diferentes regiões de Palhoça, com posições aproximadas no mapa.</p>
         </div>
-        <div class="recursos">
-          <article class="cartao recurso"><span class="recurso-icone"><span data-icone="sensor"></span></span><h3>Distância medida</h3><p>Cada ponto mede a distância do sensor até a água. Quando a água sobe, a distância diminui.</p></article>
-          <article class="cartao recurso"><span class="recurso-icone"><span data-icone="escudo"></span></span><h3>Leituras conferidas</h3><p>Leituras impossíveis são marcadas como inválidas e saltos bruscos como suspeitos, sem apagar nada.</p></article>
-          <article class="cartao recurso"><span class="recurso-icone"><span data-icone="mapa"></span></span><h3>Situação no mapa</h3><p>A cor de cada ponto segue critérios do operador. Dados antigos aparecem como desatualizados.</p></article>
-          <article class="cartao recurso"><span class="recurso-icone"><span data-icone="historico"></span></span><h3>Rastreabilidade</h3><p>Alterações de configuração, medições manuais e simulações ficam registradas na auditoria.</p></article>
+        <div id="inicio-rede" class="inicio-pontos-rede" aria-live="polite" aria-busy="true">
+          <p class="texto-apagado">Carregando rios e pontos...</p>
         </div>
-        <div class="barra-mensagem atencao" style="margin-top: var(--espaco-6)" role="note">
+        <div class="barra-mensagem inicio-emergencia" style="margin-top: var(--espaco-6)" role="note" aria-label="Aviso de emergência">
           <span data-icone="informacao"></span>
           <p><strong>Sistema complementar.</strong> O FluviSense não emite alertas oficiais nem prevê enchentes. Os critérios de classificação são provisórios até serem validados. Em emergência, ligue 199 (Defesa Civil) ou 193 (Bombeiros).</p>
         </div>
@@ -147,10 +164,10 @@
         <div class="mapa-lateral-topo">
           <h2>Pontos de monitoramento</h2>
           <p class="texto-pequeno texto-apagado">Só dados reais. As cores seguem critérios provisórios do operador e não são alertas oficiais.</p>
-          <div class="filtros">
+          <div class="filtros-mapa">
             <div class="campo">
-              <label class="campo-rotulo texto-pequeno" for="mapa-rio">Rio</label>
-              <select class="selecao" id="mapa-rio" onchange="aplicarFiltros()"><option value="">Todos os rios</option></select>
+              <span class="campo-rotulo texto-pequeno" id="mapa-rios-label">Rio</span>
+              <div class="filtros-rios" id="mapa-rios-pills" role="group" aria-labelledby="mapa-rios-label"></div>
             </div>
             <div class="campo">
               <label class="campo-rotulo texto-pequeno" for="mapa-situacao">Situação</label>
@@ -211,6 +228,14 @@
               <div class="cartao numero-bloco atencao"><span class="numero-icone"><span data-icone="atencao"></span></span><span class="numero-valor" id="painel-alerta">–</span><span class="numero-rotulo">Em alerta ou crítico</span></div>
               <div class="cartao numero-bloco neutro"><span class="numero-icone"><span data-icone="relogio"></span></span><span class="numero-valor" id="painel-sem-atual">–</span><span class="numero-rotulo">Sem dado atual</span></div>
             </div>
+            <section class="cartao clima-cartao" aria-labelledby="clima-titulo">
+              <div class="cartao-cabecalho">
+                <div><h2 id="clima-titulo">Condições climáticas — Palhoça, SC</h2><p>Precipitação e vento · Open-Meteo</p></div>
+              </div>
+              <div class="cartao-corpo clima-conteudo" id="clima-conteudo" aria-live="polite" aria-busy="true">
+                <p class="texto-apagado">Carregando condições climáticas...</p>
+              </div>
+            </section>
             <div class="cartao">
               <div class="cartao-cabecalho">
                 <div>
@@ -275,7 +300,15 @@
               </div>
             </div>
             <div class="cartao">
-              <div class="cartao-cabecalho"><div><h2>Distância ao longo do tempo</h2><p>Quanto mais baixa a linha, mais perto a água está do sensor.</p></div></div>
+              <div class="cartao-cabecalho">
+                <div><h2>Distância ao longo do tempo</h2><p>Quanto mais baixa a linha, mais perto a água está do sensor.</p></div>
+                <div class="segmentado historico-periodos" role="group" aria-label="Período do gráfico">
+                  <button type="button" data-periodo="24h" aria-pressed="false" onclick="selecionarPeriodoHistorico('24h')">24h</button>
+                  <button type="button" data-periodo="3d" aria-pressed="false" onclick="selecionarPeriodoHistorico('3d')">3d</button>
+                  <button type="button" data-periodo="7d" aria-pressed="true" onclick="selecionarPeriodoHistorico('7d')">7d</button>
+                  <button type="button" data-periodo="30d" aria-pressed="false" onclick="selecionarPeriodoHistorico('30d')">30d</button>
+                </div>
+              </div>
               <div class="cartao-corpo" id="historico-grafico"></div>
             </div>
             <div class="cartao">
@@ -384,7 +417,7 @@
   </script>
   <!-- integrity: o navegador só executa o arquivo se ele for idêntico ao original do Leaflet 1.9.4 -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-  <script type="module" src="js/principal.js?v=20261028"></script>
+  <script type="module" src="js/principal.js?v=20261209-1"></script>
   <!-- VLibras (tradução para Libras, do governo federal). Os atributos e classes abaixo são exigidos pelo próprio VLibras. -->
   <div vw class="enabled">
     <div vw-access-button class="active"></div>

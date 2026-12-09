@@ -4,6 +4,7 @@ import { CONFIGURACAO } from './configuracao.js';
 import { api } from './api.js';
 import { estadoTela } from './estado.js';
 import { NOMES_SITUACAO, escaparHtml, formatarCm, formatarDataHora, seloSituacao } from './formatacao.js';
+import { icone } from './icones.js';
 import { blocoCarregando, blocoErro, blocoEstado } from './interface.js';
 
 let mapa = null;
@@ -12,6 +13,9 @@ let atualizacao = null;
 let pontosCarregados = [];
 let erroCarregamento = '';
 let jaCarregou = false;
+let focoPendente = null;
+let filtroRio = '';
+let riosDisponiveis = [];
 
 export function iniciarMapa() {
   if (!atualizacao) {
@@ -33,6 +37,10 @@ export async function mostrarMapa() {
   try {
     const [pontos, rios] = await Promise.all([api.pontosPublicos(), api.rios()]);
     pontosCarregados = pontos;
+    if (focoPendente !== null) {
+      if (pontos.some(ponto => ponto.id === focoPendente)) prepararFocoPonto(focoPendente);
+      else focoPendente = null;
+    }
     erroCarregamento = '';
     jaCarregou = true;
     preencherFiltroRios(rios);
@@ -43,19 +51,28 @@ export async function mostrarMapa() {
 }
 
 function preencherFiltroRios(rios) {
-  const seletor = document.getElementById('mapa-rio');
-  if (!seletor) return;
-  const atual = seletor.value;
-  seletor.innerHTML = '<option value="">Todos os rios</option>'
-    + rios.map(rio => `<option value="${escaparHtml(rio.nome)}">${escaparHtml(rio.nome)}</option>`).join('');
-  seletor.value = atual;
+  riosDisponiveis = [...new Set(rios.map(rio => rio.nome).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  if (filtroRio && !riosDisponiveis.includes(filtroRio)) filtroRio = '';
+  const grupo = document.getElementById('mapa-rios-pills');
+  if (!grupo) return;
+  grupo.innerHTML = ['', ...riosDisponiveis].map(rio => `
+    <button class="filtro-pill" type="button" data-rio="${escaparHtml(rio)}" aria-pressed="${String(filtroRio === rio)}">
+      ${escaparHtml(rio || 'Todos')}
+    </button>`).join('');
+  grupo.querySelectorAll('[data-rio]').forEach(botao => {
+    botao.addEventListener('click', () => {
+      filtroRio = botao.dataset.rio || '';
+      preencherFiltroRios(riosDisponiveis.map(nome => ({ nome })));
+      desenharMapa();
+    });
+  });
 }
 
 function pontosVisiveis() {
-  const rio = document.getElementById('mapa-rio')?.value || '';
   const situacao = document.getElementById('mapa-situacao')?.value || '';
   return pontosCarregados.filter(ponto => {
-    if (rio && ponto.rio_nome !== rio) return false;
+    if (filtroRio && ponto.rio_nome !== filtroRio) return false;
     if (situacao && ponto.estado.situacao !== situacao) return false;
     return true;
   });
@@ -80,11 +97,42 @@ function explicacoes(ponto) {
 }
 
 export function focarPonto(id) {
-  const marcador = marcadores.get(Number(id));
-  if (!marcador || !mapa) return;
+  const pontoId = Number(id);
+  const ponto = pontosCarregados.find(item => item.id === pontoId);
+  if (ponto) {
+    const seletorSituacao = document.getElementById('mapa-situacao');
+    const mudouFiltro = Boolean(
+      (filtroRio && filtroRio !== ponto.rio_nome)
+      || (seletorSituacao?.value && seletorSituacao.value !== ponto.estado.situacao),
+    );
+    if (mudouFiltro) {
+      filtroRio = '';
+      preencherFiltroRios(riosDisponiveis.map(nome => ({ nome })));
+      if (seletorSituacao) seletorSituacao.value = '';
+      focoPendente = pontoId;
+      desenharMapa();
+      return;
+    }
+  }
+  const marcador = marcadores.get(pontoId);
+  if (!marcador || !mapa) {
+    focoPendente = pontoId;
+    return;
+  }
+  focoPendente = null;
   mapa.flyTo(marcador.getLatLng(), Math.max(mapa.getZoom(), 14), { duration: 0.6 });
   marcador.openPopup();
   if (window.matchMedia('(max-width: 1024px)').matches) document.getElementById('mapa')?.scrollIntoView({ behavior: 'smooth' });
+}
+
+export function prepararFocoPonto(id) {
+  focoPendente = Number(id);
+  const ponto = pontosCarregados.find(item => item.id === focoPendente);
+  if (!ponto) return;
+  filtroRio = '';
+  preencherFiltroRios(riosDisponiveis.map(nome => ({ nome })));
+  const seletorSituacao = document.getElementById('mapa-situacao');
+  if (seletorSituacao) seletorSituacao.value = '';
 }
 
 function desenharMapa() {
@@ -132,10 +180,20 @@ function desenharMapa() {
     marcadores.set(ponto.id, marcador);
   });
   mapa.invalidateSize();
+  if (focoPendente !== null && marcadores.has(focoPendente)) {
+    const pontoId = focoPendente;
+    focoPendente = null;
+    focarPonto(pontoId);
+  }
 }
 
 // Números da página inicial, calculados com os mesmos dados públicos do mapa.
 export async function mostrarNumerosInicio() {
+  const rede = document.getElementById('inicio-rede');
+  if (rede) {
+    rede.setAttribute('aria-busy', 'true');
+    rede.innerHTML = blocoCarregando('Carregando rios e pontos...');
+  }
   try {
     const pontos = await api.pontosPublicos();
     const comDadoAtual = pontos.filter(p => !['sem_dados', 'desatualizado'].includes(p.estado.situacao)).length;
@@ -144,7 +202,39 @@ export async function mostrarNumerosInicio() {
     escrever('inicio-atual', comDadoAtual);
     escrever('inicio-sem-atual', pontos.length - comDadoAtual);
     escrever('inicio-rios', new Set(pontos.map(p => p.rio_nome).filter(Boolean)).size);
-  } catch {
-    // Sem API, a página inicial continua funcionando e os números ficam em "–".
+    if (rede) {
+      rede.setAttribute('aria-busy', 'false');
+      if (!pontos.length) {
+        rede.innerHTML = blocoEstado({
+          nomeIcone: 'local',
+          titulo: 'Nenhum ponto disponível',
+          texto: 'Os pontos ativos aparecerão aqui quando estiverem cadastrados.',
+          compacto: true,
+        });
+      } else {
+        const ordenados = [...pontos].sort((a, b) => String(a.rio_nome || '').localeCompare(String(b.rio_nome || ''), 'pt-BR'));
+        rede.innerHTML = ordenados.map(ponto => {
+          const rio = escaparHtml(ponto.rio_nome || 'Rio não informado');
+          const local = escaparHtml(ponto.nome);
+          const situacao = ponto.estado.situacao;
+          return `
+            <button class="inicio-ponto" type="button" onclick="abrirPontoNoMapa(${Number(ponto.id)})" aria-label="Ver ${rio}, ponto ${local}, no mapa">
+              <span class="inicio-ponto-icone">${icone('local')}</span>
+              <span class="inicio-ponto-dados">
+                <span class="inicio-ponto-rio">${rio}</span>
+                <span class="inicio-ponto-local">${local}</span>
+                <span class="inicio-ponto-nota">Ponto de referência</span>
+                <span class="inicio-ponto-status">${seloSituacao(situacao)}</span>
+              </span>
+              <span class="inicio-ponto-acesso">${icone('seta-direita')}</span>
+            </button>`;
+        }).join('');
+      }
+    }
+  } catch (erro) {
+    if (rede) {
+      rede.setAttribute('aria-busy', 'false');
+      rede.innerHTML = blocoErro(erro.message, 'mostrarNumerosInicio()');
+    }
   }
 }
