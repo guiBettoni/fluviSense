@@ -1,16 +1,16 @@
 // Navegação entre as páginas (início, mapa, login, painel) e entre as abas do painel.
 import { sessao } from './api.js';
-import { estadoTela } from './estado.js';
-import { iniciarMapa, mostrarMapa, mostrarNumerosInicio, prepararFocoPonto } from './mapa.js?v=20261208-5';
-import { mostrarPainel } from './painel.js';
-import { mostrarAbaPontos } from './pontos.js';
-import { mostrarAbaMedicoes } from './medicoes.js';
-import { mostrarAbaSimulacao } from './simulacao.js';
-import { mostrarOcorrencias } from './ocorrencias.js';
+import { estadoTela } from './estado.js?v=20261209-1';
+import { iniciarMapa, mostrarMapa, mostrarNumerosInicio, prepararFocoPonto } from './mapa.js?v=20261209-1';
+import { mostrarPainel } from './painel.js?v=20261209-2';
+import { mostrarAbaPontos } from './pontos.js?v=20261209-1';
+import { mostrarAbaMedicoes } from './medicoes.js?v=20261209-1';
+import { mostrarAbaSimulacao } from './simulacao.js?v=20261209-1';
+import { mostrarOcorrencias } from './ocorrencias.js?v=20261209-1';
 import { mostrarAuditoria } from './auditoria.js';
-import { mostrarOperador } from './autenticacao.js';
+import { mostrarOperador } from './autenticacao.js?v=20261209-1';
 import { avisar, fecharDialogo } from './interface.js';
-import { carregarClima } from './clima.js?v=20261209-1';
+import { carregarClima } from './clima.js?v=20261209-2';
 
 const ABAS = {
   situacao: { titulo: 'Situação dos pontos', mostrar: mostrarPainel },
@@ -31,6 +31,12 @@ function paginaDoEndereco() {
 
 export function iniciarNavegacao() {
   if (!window.location.hash) window.history.replaceState(null, '', '#inicio');
+  window.addEventListener('fluvisense:risco-meteorologico-atualizado', () => {
+    if (estadoTela.pagina === 'inicio') mostrarNumerosInicio();
+    else if (estadoTela.pagina === 'mapa') mostrarMapa();
+    else if (estadoTela.pagina === 'painel' && estadoTela.aba === 'situacao') mostrarPainel();
+    else if (estadoTela.pagina === 'painel' && estadoTela.aba === 'pontos') mostrarAbaPontos();
+  });
   irPara(paginaDoEndereco(), { mudarEndereco: false });
   window.addEventListener('hashchange', () => irPara(paginaDoEndereco(), { mudarEndereco: false }));
   window.addEventListener('fluvisense:sessao-expirada', () => {
@@ -60,10 +66,12 @@ export function irPara(pagina, { mudarEndereco = true } = {}) {
     carregarClima();
   }
   if (pagina === 'mapa') {
+    carregarClima();
     iniciarMapa();
     setTimeout(mostrarMapa, 60);
   }
   if (pagina === 'painel') {
+    carregarClima();
     mostrarOperador();
     mostrarAba(estadoTela.aba);
   } else {

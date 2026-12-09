@@ -1,7 +1,7 @@
 // Aba "Rios e pontos": cadastro de rios, pontos de monitoramento e chave do sensor.
 import { api } from './api.js';
-import { estadoTela } from './estado.js';
-import { buscarPonto, carregarPontos, carregarRios, opcoesRios } from './dados.js';
+import { aplicarRiscoMeteorologico, estadoTela } from './estado.js?v=20261209-1';
+import { buscarPonto, carregarPontos, carregarRios, opcoesRios } from './dados.js?v=20261209-1';
 import { escaparHtml, formatarCm, numeroOuNulo, plural, seloSituacao, valorCampo } from './formatacao.js';
 import { inserirIcones } from './icones.js';
 import {
@@ -60,7 +60,7 @@ function cartaoPonto(ponto) {
           <h3>${escaparHtml(ponto.nome)}</h3>
           <p class="texto-pequeno texto-apagado">${escaparHtml(ponto.rio_nome || 'Sem rio (ponto migrado)')}${ponto.bairro ? ` · ${escaparHtml(ponto.bairro)}` : ''}</p>
         </div>
-        ${ponto.ativo ? seloSituacao(ponto.estado_real.situacao) : '<span class="selo inativo">Desativado</span>'}
+        ${ponto.ativo ? seloSituacao(aplicarRiscoMeteorologico(ponto.estado_real.situacao, Boolean(ponto.estado_real.ocorrencia))) : '<span class="selo inativo">Desativado</span>'}
       </div>
       <dl class="lista-detalhes" aria-label="Critérios de classificação">
         <div><dt>Atenção ≤</dt><dd>${formatarCm(ponto.distancia_atencao_cm)}</dd></div>
@@ -192,7 +192,7 @@ export async function abrirFormularioPonto(id = null) {
         ${campoFormulario({ id: 'pt-minima', rotulo: 'Distância mínima válida (cm)', valor: valor('distancia_minima_valida_cm'), tipo: 'number', atributos: cm })}
         ${campoFormulario({ id: 'pt-maxima', rotulo: 'Distância máxima válida (cm)', valor: valor('distancia_maxima_valida_cm'), tipo: 'number', atributos: cm })}
         ${campoFormulario({ id: 'pt-salto', rotulo: 'Salto máximo entre leituras (cm)', valor: valor('salto_maximo_cm'), tipo: 'number', dica: 'Vazio = 50% da referência', atributos: cm })}
-        ${campoFormulario({ id: 'pt-desatualizar', rotulo: 'Desatualizado após (min)', valor: ponto?.minutos_para_desatualizar ?? 720, tipo: 'number', obrigatorio: true, dica: '720 min = 12 horas', atributos: 'min="1" max="43200" step="1" inputmode="numeric"' })}
+        ${campoFormulario({ id: 'pt-desatualizar', rotulo: 'Sem dado atual após (min)', valor: ponto?.minutos_para_desatualizar ?? 15, tipo: 'number', obrigatorio: true, dica: 'Padrão: 15 min. Este prazo pode ser ajustado por ponto.', atributos: 'min="1" max="43200" step="1" inputmode="numeric"' })}
         ${ponto ? `
         <div class="form-secao">
           <h3>Sensor</h3>

@@ -1,11 +1,11 @@
 // Aba "Situação dos pontos": tabela com o estado atual de cada ponto ativo.
 import { CONFIGURACAO } from './configuracao.js';
 import { api, sessao } from './api.js';
-import { estadoTela } from './estado.js';
-import { carregarPontos } from './dados.js';
+import { aplicarRiscoMeteorologico, estadoTela } from './estado.js?v=20261209-1';
+import { carregarPontos } from './dados.js?v=20261209-1';
 import { escaparHtml, formatarCm, formatarDataHora, seloSituacao, seloValidade } from './formatacao.js';
 import { blocoCarregando, blocoErro, blocoEstado, linhaEstado } from './interface.js';
-import { carregarClima } from './clima.js?v=20261209-1';
+import { carregarClima } from './clima.js?v=20261209-2';
 
 const COLUNAS = 7;
 let atualizacao = null;
@@ -37,7 +37,14 @@ export async function mostrarPainel() {
     return;
   }
   const simulado = estadoTela.modoPainel === 'simulada';
-  const estados = pontos.map(ponto => (simulado ? ponto.estado_simulado : ponto.estado_real));
+  const estadoParaPonto = ponto => {
+    const estado = simulado ? ponto.estado_simulado : ponto.estado_real;
+    return simulado ? estado : {
+      ...estado,
+      situacao: aplicarRiscoMeteorologico(estado.situacao, Boolean(estado.ocorrencia)),
+    };
+  };
+  const estados = pontos.map(estadoParaPonto);
   const contar = condicao => estados.filter(condicao).length;
   escreverTexto('painel-pontos', pontos.length);
   escreverTexto('painel-atual', contar(e => !['sem_dados', 'desatualizado'].includes(e.situacao)));
@@ -62,12 +69,16 @@ export async function mostrarPainel() {
     return;
   }
 
-  corpo.innerHTML = pontos.map(ponto => {
-    const e = simulado ? ponto.estado_simulado : ponto.estado_real;
+  corpo.innerHTML = pontos.map((ponto, indice) => {
+    const e = estados[indice];
+    const estadoOriginal = simulado ? e : ponto.estado_real;
     const observacoes = [
       e.desatualizado ? 'Dado desatualizado' : '',
       e.ultima_recebida_invalida ? 'Última leitura inválida' : '',
       e.ocorrencia ? `Ocorrência: ${escaparHtml(e.ocorrencia.motivo)}` : '',
+      !simulado && e.situacao !== estadoOriginal.situacao ? 'Elevado pelo risco meteorológico previsto' : '',
+      Number.isFinite(e.taxa_subida_cm_h) && e.taxa_subida_cm_h >= 15
+        ? `Subida rápida: ${e.taxa_subida_cm_h.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} cm/h` : '',
       ponto.distancia_atencao_cm === null ? 'Sem critérios' : (ponto.criterios_provisorios ? 'Critérios provisórios' : ''),
     ].filter(Boolean);
     return `

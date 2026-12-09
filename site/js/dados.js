@@ -1,7 +1,7 @@
 // Listas de pontos e rios usadas por várias abas do painel.
 import { api } from './api.js';
-import { estadoTela } from './estado.js';
-import { escaparHtml } from './formatacao.js';
+import { estadoTela } from './estado.js?v=20261209-1';
+import { escaparHtml } from './formatacao.js?v=20261209-1';
 
 export async function carregarPontos() {
   estadoTela.pontos = await api.pontos();

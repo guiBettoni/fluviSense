@@ -1,6 +1,6 @@
 // Aba "Simulação": gera séries de teste que nunca aparecem no mapa público.
 import { api } from './api.js';
-import { buscarPonto, carregarPontos, opcoesPontos } from './dados.js';
+import { buscarPonto, carregarPontos, opcoesPontos } from './dados.js?v=20261209-1';
 import { NOMES_VALIDADE, escaparHtml, formatarCm, formatarDataHora, graficoLinha, horarioCurto, numeroOuNulo, seloSituacao, valorCampo } from './formatacao.js';
 import { avisar, blocoEstado, comBotaoOcupado, confirmarEmDialogo, focarPrimeiroErro, limparErros, marcarErro, mostrarErroFormulario } from './interface.js';
 

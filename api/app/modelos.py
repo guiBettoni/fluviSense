@@ -49,7 +49,7 @@ class PontoMonitoramento(Base):
     distancia_minima_valida_cm: Mapped[float | None] = mapped_column(Numeric(8, 2))
     distancia_maxima_valida_cm: Mapped[float | None] = mapped_column(Numeric(8, 2))
     salto_maximo_cm: Mapped[float | None] = mapped_column(Numeric(8, 2))
-    minutos_para_desatualizar: Mapped[int] = mapped_column(Integer, nullable=False, default=720)
+    minutos_para_desatualizar: Mapped[int] = mapped_column(Integer, nullable=False, default=15)
 
     hash_chave_sensor: Mapped[str | None] = mapped_column(String(64))
     ativo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)

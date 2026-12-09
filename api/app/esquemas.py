@@ -143,8 +143,8 @@ class EstadoPonto(BaseModel):
     """Situação de um ponto calculada com dados reais ou com dados simulados."""
 
     modo: str
-    situacao: str
-    classificacao: str | None
+    situacao: Literal["verde", "amarelo", "laranja", "vermelho", "sem_criterio", "sem_dados", "desatualizado"]
+    classificacao: Literal["verde", "amarelo", "laranja", "vermelho", "sem_criterio"] | None
     distancia_cm: float | None
     medida_em: datetime | None
     validade: str | None
@@ -152,6 +152,7 @@ class EstadoPonto(BaseModel):
     desatualizado: bool
     ultima_recebida_invalida: bool
     ocorrencia: dict | None
+    taxa_subida_cm_h: float | None = None
 
 
 class PontoSaida(BaseModel):

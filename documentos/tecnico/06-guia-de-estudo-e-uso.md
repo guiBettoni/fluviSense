@@ -20,6 +20,18 @@ Ele é **complementar** ao trabalho dos órgãos oficiais: não prevê enchentes
 | **Sensor físico** | Dispositivo que, quando instalado e programado, envia medições à API usando a chave daquele ponto. A integração física não foi validada nesta versão. |
 | **Simulação** | Série de valores fictícios gerada pelo sistema para demonstrar e testar os fluxos. Fica separada das medições reais. |
 
+### Rios e pontos cadastrados para teste
+
+Há um ponto de referência cadastrado para cada rio abaixo. As localidades são usadas para teste e não confirmam a existência de sensor ou estação instalada.
+
+| Rio | Pontos | Observação |
+|---|---:|---|
+| Rio Aririú | 1 | Localidade usada para teste; não confirma a existência de sensor ou estação instalada. |
+| Rio Cubatão | 1 | Localidade usada para teste; não confirma a existência de sensor ou estação instalada. |
+| Rio da Madre | 1 | Localidade usada para teste; não confirma a existência de sensor ou estação instalada. |
+| Rio Imaruim | 1 | Localidade usada para teste; não confirma a existência de sensor ou estação instalada. |
+| Rio Passa Vinte | 1 | Localidade usada para teste; não confirma a existência de sensor ou estação instalada. |
+
 O caminho normal dos dados é:
 
 1. O site ou o sensor envia um pedido à API.
@@ -45,7 +57,7 @@ O operador pode cadastrar três distâncias para cada ponto. Se houver critério
 - menor ou igual ao limite de alerta: **Alerta** (laranja);
 - menor ou igual ao limite crítico: **Crítico** (vermelho).
 
-Os limites são específicos de cada ponto. O projeto não fornece limites hidrológicos oficiais: eles devem ter uma justificativa e aparecem como **provisórios** até haver referência que os sustente. Sem os três limites, o ponto fica como **Sem critério**.
+Os limites são específicos de cada ponto. O projeto não fornece limites hidrológicos oficiais: eles devem ter uma justificativa e aparecem como **provisórios** até haver referência que os sustente. Sem os três limites, uma leitura atual é classificada como **Normal**, mas a interface informa que não há critérios cadastrados.
 
 ## 4. Como iniciar no dia da apresentação
 
@@ -67,14 +79,14 @@ Se for a primeira execução em um computador, a API, as dependências, o `.env`
 2. Na página inicial, veja o resumo de rios e pontos ativos.
 3. Abra **Mapa** para ver os pontos públicos e seus estados.
 4. Use as pílulas de rio e o seletor de situação ao mesmo tempo para filtrar a lista e os marcadores. O mapa público mostra somente pontos ativos e o fluxo real; simulações e configurações internas não são publicadas.
-5. Na Home, consulte chuva observada nas últimas 24 horas, previsão para as próximas 24 horas e vento atual em Palhoça. Esses valores são estimativas da Open-Meteo, não medições dos sensores.
+5. Na Home, consulte a previsão de chuva para as próximas 24 horas, o pico de probabilidade, o vento e a temperatura. A previsão Open-Meteo classifica o risco meteorológico; se for Alerta ou Crítico, eleva um nível apenas pontos já em Atenção ou acima. São estimativas, não alertas oficiais.
 
 Sem internet, a aplicação local ainda pode funcionar, mas o mapa-base do OpenStreetMap e alguns recursos externos podem não carregar.
 
 ### B. Operador: entrar no painel
 
 1. Escolha **Entrar** e informe o e-mail e a senha do operador criado durante a preparação.
-2. Na aba **Situação**, a tendência compara a leitura atual com a leitura válida anterior; distância diminuindo indica água subindo. O card meteorológico da Home e do painel mostra estimativas da Open-Meteo e não altera a situação dos rios.
+2. Na aba **Situação**, a tendência compara a leitura atual com a leitura válida anterior; distância diminuindo indica água subindo. O card meteorológico da Home e do painel mostra previsão e condições atuais da Open-Meteo e não altera a situação dos rios.
 3. Use o painel para acessar as seções **Rios e pontos**, **Medições**, **Simulação**, **Ocorrências** e **Auditoria**.
 4. Encerre a sessão ao terminar, especialmente num computador compartilhado.
 
@@ -145,8 +157,7 @@ Ao receber uma medição, a API confere se o ponto está ativo, se o horário n�
 - **Inválida:** por exemplo, distância zero ou fora da faixa técnica. É guardada com o motivo, mas não altera a situação calculada.
 - **Suspeita:** distância possível, mas com salto brusco em relação à referência das três últimas medições não inválidas do mesmo fluxo. É guardada e exibida com aviso; não é apagada automaticamente.
 - **Válida:** leitura que passou pelas verificações.
-- **Desatualizado:** situação do ponto quando a última leitura aproveitável ultrapassou o prazo configurado.
-- **Sem dados:** ainda não há medição aproveitável.
+- **Sem dado atual:** ainda não há medição aproveitável ou a última leitura ultrapassou o prazo configurado.
 
 Real e simulado têm referências separadas. A API calcula a situação consultada; o site não duplica essa regra. Uma ocorrência aberta prevalece sobre a situação real até ser encerrada.
 
@@ -168,7 +179,7 @@ Não. A leitura inválida é preservada com o motivo, mas não muda a situação
 Não. O fluxo simulado é separado e o mapa público usa somente dados reais — medições de sensor ou manuais.
 
 **“O que acontece se parar de chegar dado?”**  
-Depois do prazo configurado para o ponto, ele passa a aparecer como desatualizado. Assim, um dado antigo não é apresentado como se descrevesse a condição atual.
+Depois do prazo configurado (15 minutos por padrão), ele aparece como **Sem dado atual**; a interface informa quando a leitura está desatualizada. Prazos personalizados são mantidos; pontos que ainda usavam o antigo padrão de 720 minutos são migrados para 15. A taxa de subida usa as duas leituras aproveitáveis mais recentes do mesmo fluxo; a partir de 15 cm/h, eleva uma classificação quando o ponto tem critérios.
 
 **“A ocorrência é um alerta automático?”**  
 Não. É um registro manual do operador baseado numa observação de campo. Enquanto aberta, ela define a situação real do ponto; o operador precisa encerrá-la.

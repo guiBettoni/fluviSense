@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="css/base.css?v=20261028" />
   <link rel="stylesheet" href="css/componentes.css?v=20261028" />
   <link rel="stylesheet" href="css/estrutura.css?v=20261028" />
-  <link rel="stylesheet" href="css/paginas.css?v=20261208-5" />
+  <link rel="stylesheet" href="css/paginas.css?v=20261209-2" />
   <link rel="stylesheet" href="css/responsivo.css?v=20261208-5" />
 </head>
 <body>
@@ -87,8 +87,7 @@
         <div class="cartao clima-cartao">
           <div class="cartao-cabecalho">
             <div>
-              <h2 id="inicio-clima-titulo">Condições climáticas — Palhoça, SC</h2>
-              <p>Estimativas meteorológicas da Open-Meteo; não são medições dos sensores dos rios.</p>
+              <h2 id="inicio-clima-titulo">Previsão e Tempo — Palhoça, SC</h2>
             </div>
           </div>
           <div class="cartao-corpo clima-conteudo" id="clima-conteudo-inicio" aria-live="polite" aria-busy="true">
@@ -177,9 +176,7 @@
                 <option value="amarelo">Atenção</option>
                 <option value="laranja">Alerta</option>
                 <option value="vermelho">Crítico</option>
-                <option value="desatualizado">Desatualizado</option>
-                <option value="sem_dados">Sem dados</option>
-                <option value="sem_criterio">Sem critério</option>
+                <option value="sem_dado_atual">Sem dado atual</option>
               </select>
             </div>
           </div>
@@ -230,7 +227,7 @@
             </div>
             <section class="cartao clima-cartao" aria-labelledby="clima-titulo">
               <div class="cartao-cabecalho">
-                <div><h2 id="clima-titulo">Condições climáticas — Palhoça, SC</h2><p>Precipitação e vento · Open-Meteo</p></div>
+                <div><h2 id="clima-titulo">Previsão e Tempo — Palhoça, SC</h2></div>
               </div>
               <div class="cartao-corpo clima-conteudo" id="clima-conteudo" aria-live="polite" aria-busy="true">
                 <p class="texto-apagado">Carregando condições climáticas...</p>
@@ -417,7 +414,7 @@
   </script>
   <!-- integrity: o navegador só executa o arquivo se ele for idêntico ao original do Leaflet 1.9.4 -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-  <script type="module" src="js/principal.js?v=20261209-1"></script>
+  <script type="module" src="js/principal.js?v=20261209-2"></script>
   <!-- VLibras (tradução para Libras, do governo federal). Os atributos e classes abaixo são exigidos pelo próprio VLibras. -->
   <div vw class="enabled">
     <div vw-access-button class="active"></div>

@@ -1,0 +1,1478 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="Apresentação da banca final do Projeto Integrador II - FluviSense." />
+    <title>FluviSense - Banca Final PI II</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --fundo: #f8fafc;
+        --superficie: #ffffff;
+        --texto: #0f172a;
+        --texto-suave: #334155;
+        --borda: #cbd5e1;
+        --azul: #0078d4;
+        --azul-escuro: #005a9e;
+        --sombra: 0 20px 55px rgba(15, 23, 42, 0.08);
+        --corpo: clamp(28px, 1.67vw, 32px);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        overflow: hidden;
+        background: var(--fundo);
+        color: var(--texto);
+        font-family: "Segoe UI", Aptos, Arial, sans-serif;
+        font-size: var(--corpo);
+        line-height: 1.3;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .deck {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: var(--fundo);
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 1.25rem;
+        padding: 4.5vh 5.5vw 3.5vh;
+        overflow: hidden;
+        visibility: hidden;
+        opacity: 0;
+        transform: translateX(1.5rem);
+        transition:
+          opacity 0.32s ease,
+          transform 0.32s ease,
+          visibility 0.32s;
+        background:
+          radial-gradient(ellipse at 92% 8%, rgba(0, 120, 212, 0.12), transparent 30%),
+          linear-gradient(118deg, #f3f5f7 0%, #e7eef3 48%, #cfeaf0 100%);
+        pointer-events: none;
+      }
+
+      .slide.is-active {
+        z-index: 2;
+        visibility: visible;
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: auto;
+      }
+
+      .slide-header {
+        max-width: 100%;
+        padding-left: 1rem;
+        border-left: 0.28rem solid var(--azul);
+      }
+
+      .eyebrow {
+        margin: 0 0 0.45rem;
+        color: var(--azul-escuro);
+        font-size: 0.64em;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1,
+      h2 {
+        margin-bottom: 0;
+        color: var(--texto);
+        font-weight: 750;
+        letter-spacing: -0.035em;
+        line-height: 1.08;
+      }
+
+      h1 {
+        max-width: 15ch;
+        font-size: clamp(3.2rem, 6vw, 7rem);
+      }
+
+      h2 {
+        font-size: clamp(2.35rem, 3.3vw, 4rem);
+      }
+
+      h3 {
+        margin-bottom: 0.35rem;
+        font-size: 1em;
+        line-height: 1.15;
+      }
+
+      .slide-content {
+        min-height: 0;
+        align-self: stretch;
+      }
+
+      .with-visual {
+        display: grid;
+        grid-template-columns: minmax(0, 0.94fr) minmax(360px, 1.06fr);
+        align-items: stretch;
+        gap: clamp(1.5rem, 3vw, 3rem);
+      }
+
+      .copy {
+        min-width: 0;
+        align-self: center;
+      }
+
+      .diagram-layout {
+        grid-template-columns: minmax(0, 0.62fr) minmax(300px, 1.38fr);
+        gap: clamp(1rem, 2vw, 2rem);
+      }
+
+      .lead {
+        max-width: 52ch;
+        margin-bottom: 1.2rem;
+        color: var(--texto-suave);
+        font-size: 0.96em;
+      }
+
+      .points {
+        display: grid;
+        gap: 0.62rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .points li {
+        position: relative;
+        padding-left: 1.15em;
+        font-size: 0.88em;
+        line-height: 1.24;
+      }
+
+      .points li::before {
+        position: absolute;
+        top: 0.48em;
+        left: 0.08em;
+        width: 0.42em;
+        height: 0.42em;
+        border-radius: 50%;
+        background: var(--azul);
+        content: "";
+      }
+
+      .points strong,
+      .accent {
+        color: var(--azul-escuro);
+      }
+
+      .small-note {
+        margin: 0.85rem 0 0;
+        color: var(--texto-suave);
+        font-size: 0.88em;
+        line-height: 1.25;
+      }
+
+      .visual-slot {
+        display: flex;
+        min-width: 0;
+        margin: 0;
+        min-height: 48vh;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        padding: 2rem;
+        border: 2px dashed #64748b;
+        border-radius: 1.1rem;
+        background: linear-gradient(145deg, rgba(0, 120, 212, 0.055), transparent 55%), var(--superficie);
+        box-shadow: var(--sombra);
+        text-align: center;
+      }
+
+      .visual-slot.has-image {
+        display: grid;
+        height: 100%;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr) auto;
+        align-items: stretch;
+        padding: 0.55rem;
+        border-style: solid;
+        border-color: rgba(0, 90, 158, 0.28);
+        background: rgba(255, 255, 255, 0.86);
+        text-align: left;
+      }
+
+      .diagram-layout .visual-slot.has-image {
+        min-height: 0;
+      }
+
+      .visual-slot img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        max-height: 100%;
+        border-radius: 0.55rem;
+        background: #fff;
+        object-fit: contain;
+      }
+
+      .visual-slot figcaption {
+        align-self: end;
+        padding: 0.25rem 0.35rem 0.1rem;
+        color: var(--texto-suave);
+        font-size: 0.58em;
+        line-height: 1.2;
+      }
+
+      .test-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        align-items: center;
+        gap: clamp(1.5rem, 3vw, 3rem);
+      }
+
+      .test-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+      }
+
+      .test-result {
+        padding: 0.8rem;
+        border: 1px solid var(--borda);
+        border-radius: 0.75rem;
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      .test-result span {
+        display: block;
+        color: var(--texto-suave);
+        font-size: 0.68em;
+      }
+
+      .test-result strong {
+        display: block;
+        margin-top: 0.2rem;
+        color: var(--azul-escuro);
+        font-size: 1.05em;
+      }
+
+      .test-coverage,
+      .traceability {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1rem;
+        min-height: 100%;
+        padding: 1.1rem;
+        border: 1px solid var(--borda);
+        border-radius: 0.9rem;
+        background: rgba(255, 255, 255, 0.86);
+        box-shadow: var(--sombra);
+      }
+
+      .test-coverage h3,
+      .traceability h3 {
+        color: var(--azul-escuro);
+      }
+
+      .test-coverage ul,
+      .trace-item p {
+        margin-bottom: 0;
+      }
+
+      .test-coverage ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem 1.2rem;
+        padding-left: 1.15em;
+        color: var(--texto-suave);
+        font-size: 0.76em;
+      }
+
+      .test-date {
+        margin: 0.8rem 0 0;
+        color: var(--texto-suave);
+        font-size: 0.66em;
+      }
+
+      .trace-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.8rem;
+      }
+
+      .trace-item {
+        min-width: 0;
+        padding: 0.85rem;
+        border-left: 5px solid var(--azul);
+        border-radius: 0.3rem 0.75rem 0.75rem 0.3rem;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      }
+
+      .trace-item strong {
+        display: block;
+        margin-bottom: 0.3rem;
+        color: var(--azul-escuro);
+        font-size: 0.78em;
+      }
+
+      .trace-item p {
+        color: var(--texto-suave);
+        font-size: 0.78em;
+        line-height: 1.25;
+      }
+
+      .trace-note {
+        margin: 0.9rem 0 0;
+        padding: 0.65rem 0.85rem;
+        border-radius: 0.55rem;
+        background: rgba(0, 120, 212, 0.09);
+        color: var(--texto);
+        font-size: 0.68em;
+      }
+
+      .advisory-panel {
+        display: grid;
+        min-height: 100%;
+        align-content: center;
+        gap: 0.8rem;
+        padding: 1.4rem;
+        border-left: 0.35rem solid var(--azul);
+        border-radius: 0.4rem 1rem 1rem 0.4rem;
+        background: linear-gradient(135deg, #fff 0%, #edf7fc 100%);
+        box-shadow: var(--sombra);
+      }
+
+      .advisory-panel p {
+        margin: 0;
+        color: var(--texto-suave);
+        font-size: 0.78em;
+      }
+
+      .emergency-numbers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+
+      .emergency-numbers strong {
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
+        background: #e0f2fe;
+        color: #075985;
+      }
+
+      .architecture-slot {
+        display: flex;
+        height: 100%;
+        min-height: 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 1rem;
+        border-style: solid;
+        border-color: rgba(0, 90, 158, 0.28);
+        background: rgba(255, 255, 255, 0.88);
+      }
+
+      .architecture-slot::before {
+        display: none;
+      }
+
+      .architecture-node {
+        display: grid;
+        gap: 0.15rem;
+        padding: 0.8rem 1rem;
+        border: 1px solid #93c5fd;
+        border-radius: 0.65rem;
+        background: #f8fbff;
+        text-align: center;
+      }
+
+      .architecture-node span {
+        color: var(--azul-escuro);
+        font-size: 0.56em;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+
+      .architecture-node strong {
+        font-size: 0.78em;
+      }
+
+      .architecture-arrow {
+        color: var(--azul);
+        font-weight: 800;
+        text-align: center;
+      }
+
+      .architecture-note {
+        margin: 0.2rem 0 0;
+        color: var(--texto-suave);
+        font-size: 0.62em;
+        text-align: center;
+      }
+
+      .slide-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 1.3rem;
+        color: #475569;
+        font-size: 0.48em;
+        font-weight: 600;
+      }
+
+      .slide-footer::before {
+        margin-right: 0.65rem;
+        color: var(--azul-escuro);
+        content: "ADS";
+        font-size: 1.05em;
+        font-weight: 850;
+        letter-spacing: 0.08em;
+      }
+
+      .counter {
+        color: var(--texto);
+        font-size: 1.12em;
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+      }
+
+      .controls {
+        position: fixed;
+        z-index: 10;
+        bottom: 1.2rem;
+        left: 1.4rem;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem;
+        border: 1px solid rgba(148, 163, 184, 0.65);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.12);
+        backdrop-filter: blur(8px);
+      }
+
+      .controls button {
+        display: inline-flex;
+        min-width: 2.8rem;
+        min-height: 2.8rem;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--texto);
+        cursor: pointer;
+        font-size: 0.72em;
+        font-weight: 700;
+      }
+
+      .controls button:hover,
+      .controls button:focus-visible {
+        outline: 3px solid rgba(0, 120, 212, 0.3);
+        background: #eaf4fc;
+      }
+
+      .controls button[disabled] {
+        color: #94a3b8;
+        cursor: not-allowed;
+      }
+
+      .controls .control-label {
+        padding: 0 0.4rem;
+        font-size: 0.5em;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .announce {
+        position: fixed;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .cover {
+        grid-template-rows: minmax(0, 1fr) auto;
+        padding: 6vh 9vw 3.5vh;
+        background: linear-gradient(180deg, #e0e1e1 0%, #edf4f6 50%, #98d1e8 100%);
+      }
+
+      .cover-content {
+        display: grid;
+        width: min(100%, 1500px);
+        margin: 0 auto;
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: clamp(1.5rem, 5vh, 4rem);
+      }
+
+      .cover-brand-row {
+        display: grid;
+        grid-template-columns: minmax(170px, 0.68fr) minmax(0, 1.75fr) minmax(110px, 0.45fr);
+        align-items: center;
+        gap: clamp(1.5rem, 3.8vw, 4rem);
+      }
+
+      .cover-institution {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cover-ads-logo {
+        display: block;
+        width: min(100%, clamp(170px, 18vw, 300px));
+        height: auto;
+        object-fit: contain;
+      }
+
+      .cover-heading {
+        min-width: 0;
+      }
+
+      .cover h1 {
+        max-width: none;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(3.6rem, 5.8vw, 7rem);
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+
+      .cover-subtitle {
+        margin: 0.6rem 0 0;
+        color: var(--texto);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.2rem, 2vw, 2.1rem);
+        font-weight: 600;
+      }
+
+      .cover-logo {
+        display: block;
+        width: min(100%, clamp(110px, 10vw, 170px));
+        max-height: 190px;
+        justify-self: center;
+        object-fit: contain;
+      }
+
+      .cover-details {
+        display: grid;
+        max-width: 1250px;
+        align-self: end;
+        gap: 0.35rem;
+        margin-left: clamp(140px, 12vw, 220px);
+        padding-left: 1.1rem;
+        border-left: 4px solid var(--azul);
+      }
+
+      .cover-details p {
+        margin: 0;
+        color: var(--texto-suave);
+        line-height: 1.35;
+      }
+
+      .cover-details .cover-affiliation {
+        color: var(--texto);
+        font-size: clamp(1.15rem, 1.45vw, 1.6rem);
+        font-weight: 700;
+      }
+
+      .cover-author,
+      .cover-teachers {
+        font-size: clamp(1.1rem, 1.15vw, 1.4rem);
+      }
+
+      .cover .slide-footer {
+        color: var(--texto-suave);
+      }
+
+      .rf-list {
+        gap: 0.5rem;
+      }
+
+      .rf-list li {
+        font-size: 0.88em;
+        overflow-wrap: anywhere;
+      }
+
+      .wide-copy {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        align-content: center;
+      }
+
+      .wide-card {
+        padding: 1.1rem;
+        border: 1px solid var(--borda);
+        border-top: 5px solid var(--azul);
+        border-radius: 0.8rem;
+        background: var(--superficie);
+        box-shadow: var(--sombra);
+      }
+
+      .wide-card p {
+        margin: 0;
+        color: var(--texto-suave);
+        font-size: 0.88em;
+        line-height: 1.25;
+      }
+
+      .contact-grid {
+        display: grid;
+        max-width: 1200px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem 1rem;
+      }
+
+      .contact-item {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--borda);
+        border-radius: 0.65rem;
+        background: var(--superficie);
+        font-size: 0.88em;
+      }
+
+      .contact-item strong {
+        display: block;
+        color: var(--azul-escuro);
+      }
+
+      .contact-item a {
+        color: var(--azul-escuro);
+        overflow-wrap: anywhere;
+      }
+
+      .closing {
+        display: flex;
+        height: 100%;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.5rem;
+      }
+
+      .closing h2 {
+        color: var(--azul-escuro);
+        font-size: clamp(3rem, 5.5vw, 6.2rem);
+      }
+
+      .closing .lead {
+        margin-bottom: 0.3rem;
+      }
+
+      .demo-link {
+        width: fit-content;
+        padding: 0.55rem 0.9rem;
+        border: 0;
+        border-radius: 0.55rem;
+        background: var(--azul);
+        color: #fff;
+        cursor: pointer;
+        font-size: 0.76em;
+        font-weight: 700;
+      }
+
+      .demo-link:hover,
+      .demo-link:focus-visible {
+        outline: 3px solid rgba(0, 120, 212, 0.3);
+        outline-offset: 3px;
+        background: var(--azul-escuro);
+      }
+
+      .demo-steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        align-content: center;
+      }
+
+      .demo-step {
+        padding: 1.1rem;
+        border-top: 5px solid var(--azul);
+        border-radius: 0.7rem;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: var(--sombra);
+      }
+
+      .demo-step strong {
+        display: block;
+        margin-bottom: 0.4rem;
+        color: var(--azul-escuro);
+      }
+
+      .demo-caveat {
+        grid-column: 1 / -1;
+        margin: 0;
+        color: var(--texto-suave);
+        font-size: 0.66em;
+      }
+
+      .focus-visible:focus-visible {
+        outline: 4px solid var(--azul);
+        outline-offset: 4px;
+      }
+
+      @media (max-width: 1100px) {
+        .with-visual {
+          grid-template-columns: minmax(0, 0.92fr) minmax(300px, 1.08fr);
+          gap: 2rem;
+        }
+
+        .diagram-layout {
+          grid-template-columns: minmax(0, 0.62fr) minmax(300px, 1.38fr);
+        }
+
+        .visual-slot {
+          min-height: 42vh;
+          padding: 1.2rem;
+        }
+      }
+
+      @media (max-width: 760px) {
+        body {
+          font-size: 22px;
+        }
+
+        .slide {
+          padding: 4vh 5vw 5vh;
+          gap: 0.8rem;
+          overflow-y: auto;
+        }
+
+        .with-visual {
+          grid-template-columns: 1fr;
+          align-content: start;
+          gap: 1rem;
+        }
+
+        .test-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .visual-slot {
+          min-height: 25vh;
+        }
+
+        .visual-slot.has-image,
+        .diagram-layout .visual-slot.has-image,
+        .architecture-slot {
+          min-height: 38vh;
+          height: auto;
+        }
+
+        .wide-copy,
+        .trace-grid,
+        .demo-steps {
+          grid-template-columns: 1fr;
+        }
+
+        .cover {
+          padding: 4vh 5vw 5vh;
+        }
+
+        .cover-content {
+          gap: 1.5rem;
+        }
+
+        .cover-brand-row {
+          grid-template-columns: minmax(0, 1fr) auto;
+          grid-template-areas:
+            "institution logo"
+            "heading heading";
+          gap: 1.2rem;
+        }
+
+        .cover-institution {
+          grid-area: institution;
+        }
+
+        .cover-ads-logo {
+          width: clamp(150px, 42vw, 220px);
+        }
+
+        .cover-heading {
+          grid-area: heading;
+          text-align: center;
+        }
+
+        .cover-logo {
+          grid-area: logo;
+          width: clamp(75px, 18vw, 120px);
+        }
+
+        .cover h1 {
+          font-size: clamp(3rem, 12vw, 4.5rem);
+        }
+
+        .cover-subtitle {
+          font-size: clamp(1.25rem, 4.6vw, 1.8rem);
+        }
+
+        .cover-details {
+          width: 100%;
+          gap: 0.3rem;
+          margin-left: 0;
+          padding-left: 0.8rem;
+        }
+
+        .cover-details .cover-affiliation {
+          font-size: clamp(1rem, 4vw, 1.3rem);
+        }
+
+        .cover-author,
+        .cover-teachers {
+          font-size: clamp(0.9rem, 3.2vw, 1.1rem);
+        }
+
+        .test-coverage ul {
+          grid-template-columns: 1fr;
+        }
+
+        .controls {
+          bottom: 0.45rem;
+          left: 0.45rem;
+        }
+
+        .slide-footer {
+          padding-bottom: 2.8rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @page {
+        size: 13.333in 7.5in;
+        margin: 0;
+      }
+
+      @media print {
+        html,
+        body {
+          width: 13.333in;
+          height: auto;
+          overflow: visible;
+          background: #fff;
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+
+        .deck {
+          position: static;
+          width: 13.333in;
+          height: auto;
+          overflow: visible;
+        }
+
+        .slide,
+        .slide.is-active {
+          position: relative;
+          inset: auto;
+          display: grid;
+          width: 13.333in;
+          height: 7.5in;
+          min-height: 7.5in;
+          padding: 0.38in 0.55in 0.28in;
+          overflow: hidden;
+          visibility: visible !important;
+          opacity: 1 !important;
+          transform: none !important;
+          break-after: page;
+          page-break-after: always;
+          pointer-events: auto;
+        }
+
+        .slide:last-child {
+          break-after: auto;
+          page-break-after: auto;
+        }
+
+        .controls,
+        .announce {
+          display: none !important;
+        }
+
+        .cover {
+          gap: 0.75rem;
+          padding-top: 0.2in;
+        }
+
+        .cover-content {
+          gap: 0.85rem;
+        }
+
+        .cover h1 {
+          max-width: 22ch;
+          font-size: clamp(2.7rem, 4.3vw, 3.8rem);
+        }
+
+        .cover-subtitle {
+          margin-top: 0.2rem;
+          font-size: 0.92em;
+        }
+
+        .visual-slot {
+          min-height: 4.5in;
+          box-shadow: none;
+        }
+
+        .visual-slot.has-image {
+          min-height: 4.5in;
+          height: 100%;
+        }
+
+        .visual-slot img {
+          max-height: none;
+        }
+
+        .diagram-layout {
+          grid-template-columns: minmax(0, 0.62fr) minmax(300px, 1.38fr);
+        }
+
+        .diagram-layout .visual-slot.has-image {
+          min-height: 5.2in;
+        }
+
+        .slide-footer {
+          font-size: 12pt;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="deck" id="apresentacao" aria-label="Apresentação da banca final do FluviSense">
+      <section class="slide cover is-active" aria-labelledby="slide-1-title" aria-hidden="false">
+        <div class="cover-content">
+          <div class="cover-brand-row">
+            <div class="cover-institution">
+              <img class="cover-ads-logo" src="site/imagens/logo-ads.png" alt="Logotipo ADS" />
+            </div>
+            <div class="cover-heading">
+              <p class="eyebrow">Banca final · Projeto Integrador II · 3ª Fase</p>
+              <h1 id="slide-1-title">FluviSense</h1>
+              <p class="cover-subtitle">Sistema de Monitoramento Hidrológico</p>
+            </div>
+            <img class="cover-logo" src="site/imagens/fluvisense-marca.png" alt="Símbolo do FluviSense" />
+          </div>
+          <div class="cover-details">
+            <p class="cover-affiliation">FMP | ADS | Projeto Integrador II</p>
+            <p class="cover-author">Aluno: Guilherme Bettoni Matiuzzi Pavão · 09/12/2026</p>
+            <p class="cover-teachers">
+              Professores: Prof. Rafael Novo da Rosa · Prof. Clodomir Coradini · Prof. Grégori Michel
+            </p>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>FluviSense · Palhoça/SC</span><span class="counter">01 / 14</span></footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-2-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">01 · Contexto</p>
+          <h2 id="slide-2-title">Do protótipo à aplicação</h2>
+        </header>
+        <div class="slide-content with-visual">
+          <div class="copy">
+            <ul class="points">
+              <li><strong>PI I:</strong> começamos com um protótipo.</li>
+              <li>
+                <strong>PI II:</strong> desenvolvi o site, a API FastAPI e o banco PostgreSQL para registrar a distância
+                entre o sensor e a superfície da água.
+              </li>
+              <li>O sistema registra as medições, confere se são válidas e mostra a situação de cada ponto.</li>
+              <li><strong>Referências:</strong> rios Cubatão, Aririú, da Madre, Imaruim e Passa Vinte.</li>
+            </ul>
+            <p class="small-note">
+              Os pontos são referências de teste. A integração com sensores físicos ainda não foi validada.
+            </p>
+          </div>
+          <figure class="visual-slot has-image screenshot-slot">
+            <img
+              src="documentos/tecnico/telas/01-inicio.png"
+              alt="Página inicial do FluviSense com resumo dos pontos e navegação"
+            />
+            <figcaption>Tela inicial do FluviSense</figcaption>
+          </figure>
+        </div>
+        <footer class="slide-footer">
+          <span>Localidades de referência para teste</span><span class="counter">02 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-3-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">02 · Requisitos funcionais</p>
+          <h2 id="slide-3-title">Cinco funções principais (RF01–RF05)</h2>
+        </header>
+        <div class="slide-content with-visual">
+          <div class="copy">
+            <ul class="points rf-list">
+              <li><strong>RF01</strong> — Cadastrar, editar, listar e excluir rios.</li>
+              <li><strong>RF02</strong> — Cadastrar, editar, desativar, reativar e excluir pontos.</li>
+              <li><strong>RF03</strong> — Configurar critérios de Atenção, Alerta e Crítico por ponto.</li>
+              <li><strong>RF04</strong> — Configurar limites técnicos, salto máximo e prazo de atualidade.</li>
+              <li><strong>RF05</strong> — Registrar medições manuais ou recebidas de sensor.</li>
+            </ul>
+            <p class="small-note">A especificação atual documenta RF01–RF12; aqui destaco RF01–RF05.</p>
+          </div>
+          <figure class="visual-slot has-image screenshot-slot">
+            <img src="documentos/tecnico/telas/02-mapa.png" alt="Mapa público com filtros por rio e situação" />
+            <figcaption>Mapa público · filtros por rio e situação</figcaption>
+          </figure>
+        </div>
+        <footer class="slide-footer">
+          <span>Requisitos: documentos/tecnico/02-requisitos.md</span><span class="counter">03 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-4-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">03 · Casos de uso</p>
+          <h2 id="slide-4-title">Atores e principais interações</h2>
+        </header>
+        <div class="slide-content with-visual diagram-layout">
+          <div class="copy">
+            <ul class="points">
+              <li><strong>Público:</strong> consulta o mapa e a situação dos pontos.</li>
+              <li><strong>Operador:</strong> acessa a área restrita e administra o monitoramento.</li>
+            </ul>
+          </div>
+          <figure class="visual-slot has-image diagram-slot">
+            <img
+              src="apresentacao%20final%20PI%20II/documentos%20tecnicos/uc%20Diagram%20-%20FluviSense.png"
+              alt="Diagrama de casos de uso com os atores Operador, Visitante e Sensor"
+            />
+            <figcaption>Diagrama de casos de uso</figcaption>
+          </figure>
+        </div>
+        <footer class="slide-footer">
+          <span>Casos de uso do sistema atual</span><span class="counter">04 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-5-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">04 · Orientação a objetos</p>
+          <h2 id="slide-5-title">Classes do sistema</h2>
+        </header>
+        <div class="slide-content with-visual diagram-layout">
+          <div class="copy">
+            <ul class="points">
+              <li><strong>Cadastros:</strong> Rio e PontoMonitoramento.</li>
+              <li><strong>Operação:</strong> Medicao e Ocorrencia.</li>
+              <li><strong>Controle:</strong> Usuario e EventoAuditoria.</li>
+            </ul>
+            <p class="small-note">
+              A lógica de medição e classificação fica nos serviços da API; as classes persistem os dados do sistema.
+            </p>
+          </div>
+          <figure class="visual-slot has-image diagram-slot">
+            <img
+              src="apresentacao%20final%20PI%20II/documentos%20tecnicos/diagrama-de-classes-fluvisense.png"
+              alt="Diagrama de classes do FluviSense com entidades e módulos de serviço"
+            />
+            <figcaption>Diagrama de classes do FluviSense</figcaption>
+          </figure>
+        </div>
+        <footer class="slide-footer">
+          <span>Modelos: api/app/modelos.py · Serviços: api/app/servicos/</span><span class="counter">05 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-6-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">05 · Banco de dados</p>
+          <h2 id="slide-6-title">MER/DER: entidades e relações</h2>
+        </header>
+        <div class="slide-content with-visual diagram-layout">
+          <div class="copy">
+            <ul class="points">
+              <li>
+                Seis tabelas ativas: rios, pontos_monitoramento, medicoes, ocorrencias, usuarios e eventos_auditoria.
+              </li>
+              <li>Relações 1:N: rios → pontos; pontos → medições e ocorrências.</li>
+              <li>Pontos guardam localização e critérios; medições registram distância, origem, horário e validade.</li>
+            </ul>
+          </div>
+          <figure class="visual-slot has-image diagram-slot">
+            <img
+              src="apresentacao%20final%20PI%20II/documentos%20tecnicos/modelo-dados.png"
+              alt="Modelo de dados do FluviSense com seis tabelas e relacionamentos"
+            />
+            <figcaption>Modelo de dados do FluviSense</figcaption>
+          </figure>
+        </div>
+        <footer class="slide-footer">
+          <span>Fonte: migrações e api/app/modelos.py</span><span class="counter">06 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-7-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">06 · EAD 07</p>
+          <h2 id="slide-7-title">Testes automatizados da API</h2>
+        </header>
+        <div class="slide-content test-layout">
+          <div class="test-summary" aria-label="Resultado documentado da suíte compacta">
+            <div class="test-result"><span>Cenários executados</span><strong>9</strong></div>
+            <div class="test-result"><span>Aprovados</span><strong>9</strong></div>
+            <div class="test-result"><span>Falhas</span><strong>0</strong></div>
+            <div class="test-result"><span>Ambiente</span><strong>SQLite</strong></div>
+          </div>
+          <div class="test-coverage">
+            <h3>O que a suíte verifica</h3>
+            <ul>
+              <li>Login, senha incorreta e bloqueio após cinco tentativas.</li>
+              <li>Proteção de rota do operador.</li>
+              <li>Registro de medição válida e tratamento de leitura inválida.</li>
+              <li>Separação entre medições simuladas e situação pública.</li>
+              <li>Preservação do histórico real do ponto.</li>
+              <li>Proteções do script de criação do banco local.</li>
+            </ul>
+            <p class="test-date">Execução documentada em 08/12/2026, com pytest e banco temporário.</p>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Resultado documentado · documentos/tecnico/05-validacao.md</span><span class="counter">07 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-8-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">07 · EAD 08</p>
+          <h2 id="slide-8-title">Matriz de rastreabilidade</h2>
+        </header>
+        <div class="slide-content traceability">
+          <h3>O que os testes já cobrem</h3>
+          <div class="trace-grid">
+            <article class="trace-item">
+              <strong>RF05 · Medições</strong>
+              <p>Registro com unidade em cm e leitura inválida sem alterar a situação atual.</p>
+            </article>
+            <article class="trace-item">
+              <strong>RF06 · RF08 · RNF02</strong>
+              <p>Simulação isolada: não altera o mapa público nem a situação baseada em dados reais.</p>
+            </article>
+            <article class="trace-item">
+              <strong>RF12 · RNF01</strong>
+              <p>Login válido/inválido, bloqueio após tentativas e acesso protegido por autenticação.</p>
+            </article>
+            <article class="trace-item">
+              <strong>RF02 · RNF04</strong>
+              <p>Ponto com medição real não pode ser excluído; o histórico permanece disponível.</p>
+            </article>
+            <article class="trace-item">
+              <strong>RNF05 · Reprodutibilidade</strong>
+              <p>Script de banco recusa servidor remoto e evita alterar uma base já existente.</p>
+            </article>
+          </div>
+          <p class="trace-note">
+            Estes testes cobrem parte dos requisitos. Como a matriz oficial da EAD 08 não está nos arquivos do projeto,
+            não é possível calcular a cobertura completa.
+          </p>
+        </div>
+        <footer class="slide-footer">
+          <span>Fonte: api/tests/test_fluxos_essenciais.py</span><span class="counter">08 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-9-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">08 · EAD 09</p>
+          <h2 id="slide-9-title">Uso do sistema e privacidade</h2>
+        </header>
+        <div class="slide-content with-visual">
+          <div class="copy">
+            <ul class="points">
+              <li>O operador é identificado por <strong>nome e e-mail</strong>.</li>
+              <li>Senhas e chaves de sensores são armazenadas como hash.</li>
+              <li>Os dados são usados para acesso e auditoria da operação.</li>
+              <li>O sistema não implementa cadastro de moradores.</li>
+            </ul>
+          </div>
+          <aside class="advisory-panel" aria-label="Aviso de uso complementar e contatos de emergência">
+            <h3>Aviso ao público</h3>
+            <p>
+              O FluviSense é uma ferramenta complementar de acompanhamento. Não substitui os avisos oficiais nem o
+              contato com os serviços de emergência.
+            </p>
+            <div class="emergency-numbers">
+              <strong>Defesa Civil · 199</strong>
+              <strong>Bombeiros · 193</strong>
+            </div>
+            <p>Dados pessoais tratados na operação: nome e e-mail do operador.</p>
+          </aside>
+        </div>
+        <footer class="slide-footer">
+          <span>Uso complementar · Defesa Civil 199 · Bombeiros 193</span><span class="counter">09 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-10-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">09 · EAD 10</p>
+          <h2 id="slide-10-title">Política de segurança da informação</h2>
+        </header>
+        <div class="slide-content with-visual">
+          <div class="copy">
+            <ul class="points">
+              <li>
+                <strong>Confidencialidade:</strong> acesso de operador autenticado; senhas e chaves de sensor protegidas
+                por hash.
+              </li>
+              <li><strong>Integridade:</strong> validação das medições e registro de ações na auditoria.</li>
+              <li>
+                <strong>Disponibilidade:</strong> depende do PostgreSQL e do ambiente; o projeto não define um SLA.
+              </li>
+              <li>
+                Após cinco senhas incorretas, o login é bloqueado por <strong>15 min</strong>; a sessão JWT dura até
+                <strong>8 h</strong>.
+              </li>
+              <li>
+                Leitura vencida (15 min por padrão, configurável por ponto) aparece como
+                <strong>Sem dado atual</strong>.
+              </li>
+            </ul>
+          </div>
+          <figure class="visual-slot has-image screenshot-slot">
+            <img
+              src="documentos/tecnico/telas/03-painel.png"
+              alt="Painel do operador mostrando dados simulados, identificados na interface"
+            />
+            <figcaption>Painel de situação · dados simulados</figcaption>
+          </figure>
+        </div>
+        <footer class="slide-footer">
+          <span>CID: confidencialidade · integridade · disponibilidade</span><span class="counter">10 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-11-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">10 · EAD 11</p>
+          <h2 id="slide-11-title">Código-fonte, API e front-end</h2>
+        </header>
+        <div class="slide-content with-visual">
+          <div class="copy">
+            <ul class="points rf-list">
+              <li>
+                <strong>Stack:</strong> Python, FastAPI, SQLAlchemy, Pydantic e PostgreSQL; site estático em HTML, CSS e
+                JavaScript, com Leaflet.
+              </li>
+              <li>
+                <strong>Consulta e sessão:</strong> GET /api/saude; GET /api/publico/pontos; POST
+                /api/autenticacao/login; GET /api/autenticacao/operador.
+              </li>
+              <li><strong>Cadastros:</strong> GET/POST /api/rios; GET/POST /api/pontos.</li>
+              <li><strong>Medições:</strong> POST /api/pontos/{ponto_id}/medicoes; POST /api/sensor/medicoes.</li>
+            </ul>
+          </div>
+          <figure class="visual-slot has-image screenshot-slot">
+            <img
+              src="documentos/tecnico/telas/04-rios-e-pontos.png"
+              alt="Área do operador com cadastro dos rios e pontos e seus critérios provisórios"
+            />
+            <figcaption>Rios e pontos · cadastro e critérios por ponto</figcaption>
+          </figure>
+        </div>
+        <footer class="slide-footer"><span>Rotas sob o prefixo /api</span><span class="counter">11 / 14</span></footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-12-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">11 · Resultados e continuidade</p>
+          <h2 id="slide-12-title">O que desenvolvi neste PI II</h2>
+        </header>
+        <div class="slide-content wide-copy">
+          <article class="wide-card">
+            <h3>Aplicação integrada</h3>
+            <p>No PI II, integrei o site, a API e o banco de dados.</p>
+          </article>
+          <article class="wide-card">
+            <h3>O que já funciona</h3>
+            <p>Cadastro, medições, classificação, mapa, histórico, simulação e auditoria.</p>
+          </article>
+          <article class="wide-card">
+            <h3>Próximo passo</h3>
+            <p>Conectar sensores físicos e validar os critérios com dados de estações oficiais.</p>
+          </article>
+        </div>
+        <footer class="slide-footer">
+          <span>Os pontos atuais são referências de teste</span><span class="counter">12 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-13-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">12 · Encerramento</p>
+        </header>
+        <div class="slide-content closing">
+          <h2 id="slide-13-title">Obrigado!</h2>
+          <p class="lead">Perguntas?</p>
+          <div class="contact-grid">
+            <div class="contact-item">
+              <strong>Projeto no GitHub</strong>
+              <a href="https://github.com/guiBettoni/fluviSense" target="_blank" rel="noreferrer">
+                github.com/guiBettoni/fluviSense
+              </a>
+            </div>
+            <div class="contact-item"><strong>Desenvolvedor</strong>Guilherme Bettoni Matiuzzi Pavão</div>
+          </div>
+          <button class="demo-link" type="button" data-slide-target="13">Ir para a demonstração →</button>
+        </div>
+        <footer class="slide-footer">
+          <span>FluviSense · Projeto Integrador II</span><span class="counter">13 / 14</span>
+        </footer>
+      </section>
+
+      <section class="slide" aria-labelledby="slide-14-title" aria-hidden="true">
+        <header class="slide-header">
+          <p class="eyebrow">13 · Demonstração ao vivo</p>
+          <h2 id="slide-14-title">Agora, o FluviSense funcionando</h2>
+        </header>
+        <div class="slide-content demo-steps">
+          <article class="demo-step">
+            <strong>1 · Área do operador</strong>
+            Acesse o painel.
+          </article>
+          <article class="demo-step">
+            <strong>2 · Medição</strong>
+            Registre uma leitura.
+          </article>
+          <article class="demo-step">
+            <strong>3 · Resultado</strong>
+            Confira a situação no mapa e o histórico.
+          </article>
+          <p class="demo-caveat">Os dados apresentados são de demonstração, não de sensores físicos instalados.</p>
+        </div>
+        <footer class="slide-footer"><span>Demonstração · FluviSense</span><span class="counter">14 / 14</span></footer>
+      </section>
+    </main>
+
+    <nav class="controls" aria-label="Navegação da apresentação">
+      <button id="anterior" type="button" aria-label="Slide anterior" title="Slide anterior (seta esquerda)">←</button>
+      <span class="control-label" id="estado-slide">1 / 14</span>
+      <button id="proximo" type="button" aria-label="Próximo slide" title="Próximo slide (seta direita)">→</button>
+      <button id="tela-cheia" type="button" aria-label="Alternar tela cheia" title="Tela cheia (F11)">⛶</button>
+    </nav>
+    <p class="announce" id="anuncio" aria-live="polite"></p>
+
+    <script>
+      (() => {
+        const slides = Array.from(document.querySelectorAll(".slide"));
+        const anterior = document.getElementById("anterior");
+        const proximo = document.getElementById("proximo");
+        const botaoTelaCheia = document.getElementById("tela-cheia");
+        const estadoSlide = document.getElementById("estado-slide");
+        const anuncio = document.getElementById("anuncio");
+        let indiceAtual = -1;
+
+        function mostrarSlide(novoIndice) {
+          const indice = Math.max(0, Math.min(slides.length - 1, novoIndice));
+          if (indice === indiceAtual && slides[indice].classList.contains("is-active")) return;
+          indiceAtual = indice;
+
+          slides.forEach((slide, i) => {
+            const ativo = i === indiceAtual;
+            slide.classList.toggle("is-active", ativo);
+            slide.setAttribute("aria-hidden", String(!ativo));
+            const contador = slide.querySelector(".counter");
+            if (contador) contador.textContent = `${String(i + 1).padStart(2, "0")} / ${slides.length}`;
+          });
+
+          estadoSlide.textContent = `${indiceAtual + 1} / ${slides.length}`;
+          anterior.disabled = indiceAtual === 0;
+          proximo.disabled = indiceAtual === slides.length - 1;
+          anuncio.textContent = `Slide ${indiceAtual + 1} de ${slides.length}: ${slides[indiceAtual].querySelector("h1, h2")?.textContent || ""}`;
+        }
+
+        function alternarTelaCheia() {
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {
+              anuncio.textContent = "Não foi possível sair da tela cheia neste navegador.";
+            });
+            return;
+          }
+          if (!document.documentElement.requestFullscreen) {
+            anuncio.textContent = "Tela cheia não é suportada neste navegador.";
+            return;
+          }
+          document.documentElement.requestFullscreen().catch(() => {
+            anuncio.textContent = "O navegador não permitiu ativar a tela cheia.";
+          });
+        }
+
+        anterior.addEventListener("click", () => mostrarSlide(indiceAtual - 1));
+        proximo.addEventListener("click", () => mostrarSlide(indiceAtual + 1));
+        botaoTelaCheia.addEventListener("click", alternarTelaCheia);
+        document.querySelectorAll("[data-slide-target]").forEach((botao) => {
+          botao.addEventListener("click", () => mostrarSlide(Number(botao.dataset.slideTarget)));
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
+          if (event.target instanceof HTMLElement && ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName))
+            return;
+          if (event.key === "ArrowRight" || event.key === "PageDown") {
+            event.preventDefault();
+            mostrarSlide(indiceAtual + 1);
+          } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+            event.preventDefault();
+            mostrarSlide(indiceAtual - 1);
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            mostrarSlide(0);
+          } else if (event.key === "End") {
+            event.preventDefault();
+            mostrarSlide(slides.length - 1);
+          } else if (event.key === "F11") {
+            event.preventDefault();
+            alternarTelaCheia();
+          }
+        });
+
+        document.addEventListener("fullscreenchange", () => {
+          botaoTelaCheia.setAttribute("aria-pressed", String(Boolean(document.fullscreenElement)));
+        });
+
+        mostrarSlide(0);
+      })();
+    </script>
+  </body>
+</html>

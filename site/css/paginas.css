@@ -180,6 +180,7 @@
 .clima-atualizado { color: var(--cor-texto-3); font-size: var(--tamanho-pequeno); }
 .clima-erro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); }
 .clima-erro p { color: var(--situacao-critico-texto); }
+.clima-aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); color: var(--cor-texto-3); font-size: var(--tamanho-pequeno); }
 .historico-periodos { flex: none; }
 
 .mapa-marcador { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: var(--sombra-8); }

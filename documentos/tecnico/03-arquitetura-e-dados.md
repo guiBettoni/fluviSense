@@ -300,7 +300,7 @@ sequenceDiagram
     M->>B: grava medição com validade, motivo, referência e classificação
   end
   A-->>C: medição registrada
-  Note over A,B: A situação exibida é recalculada a cada consulta:<br/>ocorrência aberta > desatualizado > classificação da última medição não inválida
+  Note over A,B: A situação exibida é recalculada a cada consulta:<br/>ocorrência aberta > sem dado atual (prazo do ponto) > cotas e taxa de subida rápida
 ```
 
 ## Nomes em português e nomes padrão das ferramentas
@@ -313,7 +313,7 @@ Valores que o sistema grava e exibe:
 |---|---|
 | `origem` (medição) | `sensor`, `manual`, `simulada` |
 | `validade` (medição) | `valida`, `suspeita`, `invalida` |
-| `situacao` (ponto) | `verde`, `amarelo`, `laranja`, `vermelho`, `sem_criterio`, `sem_dados`, `desatualizado` |
+| `situacao` (ponto) | `verde`, `amarelo`, `laranja`, `vermelho`, `sem_criterio`, `sem_dados`, `desatualizado`; os dois últimos são apresentados como **Sem dado atual**. |
 | `perfil` (usuário) | `OPERADOR` |
 
 ## API

@@ -1,7 +1,7 @@
 // Aba "Ocorrências manuais": situações observadas em campo pela equipe.
 import { api } from './api.js';
-import { estadoTela } from './estado.js';
-import { carregarPontos, opcoesPontos } from './dados.js';
+import { estadoTela } from './estado.js?v=20261209-1';
+import { carregarPontos, opcoesPontos } from './dados.js?v=20261209-1';
 import { escaparHtml, formatarDataHora, seloSituacao, valorCampo } from './formatacao.js';
 import {
   abrirDialogo, avisar, blocoCarregando, blocoErro, blocoEstado, campoFormulario, comBotaoOcupado, confirmarEmDialogo,

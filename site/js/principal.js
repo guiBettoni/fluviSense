@@ -2,18 +2,18 @@
 import { inserirIcones } from './icones.js';
 import { alternarTema, iniciarTema } from './tema.js';
 import { fecharDialogo } from './interface.js';
-import { alternarMenu, abrirPontoNoMapa, focarConteudo, iniciarNavegacao, irPara, mostrarAba } from './navegacao.js?v=20261208-5';
-import { entrar, sair } from './autenticacao.js';
-import { aplicarFiltros, focarPonto, mostrarMapa, mostrarNumerosInicio } from './mapa.js?v=20261208-5';
-import { escolherModoPainel, mostrarPainel } from './painel.js?v=20261208-5';
+import { alternarMenu, abrirPontoNoMapa, focarConteudo, iniciarNavegacao, irPara, mostrarAba } from './navegacao.js?v=20261209-2';
+import { entrar, sair } from './autenticacao.js?v=20261209-1';
+import { aplicarFiltros, focarPonto, mostrarMapa, mostrarNumerosInicio } from './mapa.js?v=20261209-1';
+import { escolherModoPainel, mostrarPainel } from './painel.js?v=20261209-2';
 import {
   abrirFormularioPonto, abrirFormularioRio, copiarChaveSensor, desativarPonto, excluirPonto, excluirRio,
   gerarChaveSensor, mostrarAbaPontos, reativarPonto, salvarPonto, salvarRio,
-} from './pontos.js';
-import { abrirFormularioMedicao, carregarHistorico, exportarHistorico, mostrarAbaMedicoes, salvarMedicao, selecionarPeriodoHistorico } from './medicoes.js?v=20261208-5';
-import { carregarClima } from './clima.js?v=20261209-1';
-import { apagarSimulacao, atualizarDicaCenario, gerarSimulacao, mostrarSituacaoSimulada } from './simulacao.js';
-import { abrirFormularioOcorrencia, encerrarOcorrencia, mostrarOcorrencias, salvarOcorrencia } from './ocorrencias.js';
+} from './pontos.js?v=20261209-1';
+import { abrirFormularioMedicao, carregarHistorico, exportarHistorico, mostrarAbaMedicoes, salvarMedicao, selecionarPeriodoHistorico } from './medicoes.js?v=20261209-1';
+import { carregarClima } from './clima.js?v=20261209-2';
+import { apagarSimulacao, atualizarDicaCenario, gerarSimulacao, mostrarSituacaoSimulada } from './simulacao.js?v=20261209-1';
+import { abrirFormularioOcorrencia, encerrarOcorrencia, mostrarOcorrencias, salvarOcorrencia } from './ocorrencias.js?v=20261209-1';
 import { exportarAuditoria, mostrarAuditoria } from './auditoria.js';
 
 // Funções chamadas pelos atributos onclick/onchange/onsubmit do index.html e do HTML gerado.

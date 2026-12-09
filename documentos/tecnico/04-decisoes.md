@@ -46,7 +46,7 @@ Resultado: um pico isolado não muda a referência, e uma mudança que se manté
 **D7. Leitura suspeita aparece na situação.** Entre esconder uma subida real e mostrar um possível falso positivo marcado como "suspeita", a segunda opção é a mais segura para um sistema de acompanhamento.
 
 <a id="d8"></a>
-**D8. Dado antigo não confirma a condição atual.** Passado o prazo do ponto (padrão de 12 h, vindo da RN05 antiga), a situação exibida vira "Desatualizado", mesmo que a última medição estivesse normal.
+**D8. Dado antigo não confirma a condição atual.** Passado o prazo configurado do ponto (15 min por padrão), a situação exibida vira "Sem dado atual", mesmo que a última medição estivesse normal. Prazos personalizados são preservados; o antigo padrão de 720 min é migrado para 15 min.
 
 <a id="d9"></a>
 **D9. Real e simulado separados pela origem.** O fluxo é definido pela coluna `origem` de cada medição, e cada fluxo tem sua referência e sua situação. O mapa público só lê o fluxo real. A simulação é feita na API, por cenário, para que passe pela mesma validação dos dados reais e possa ser testada.

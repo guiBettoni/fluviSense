@@ -1,6 +1,6 @@
 // Entrada e saída do operador.
 import { api, sessao } from './api.js';
-import { irPara } from './navegacao.js';
+import { irPara } from './navegacao.js?v=20261209-1';
 import { escaparHtml, valorCampo } from './formatacao.js';
 import { avisar, comBotaoOcupado, focarPrimeiroErro, limparErros, marcarErro, mostrarErroFormulario } from './interface.js';
 

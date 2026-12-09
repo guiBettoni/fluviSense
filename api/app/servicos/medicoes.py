@@ -7,6 +7,7 @@ O sensor fica acima da água, então água subindo = distância diminuindo.
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from statistics import median
+from typing import Literal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -19,6 +20,8 @@ ORIGENS_SIMULADAS = ("simulada",)
 TAMANHO_REFERENCIA = 3
 PROPORCAO_SALTO_PADRAO = 0.5  # 50%, herdado do antigo RNF08; cada ponto pode trocar por salto_maximo_cm.
 TOLERANCIA_FUTURO = timedelta(minutes=5)
+LIMIAR_SUBIDA_RAPIDA_CM_H = 15.0
+TipoClassificacao = Literal["verde", "amarelo", "laranja", "vermelho"]
 
 
 def agora_utc() -> datetime:
@@ -45,10 +48,10 @@ def possui_criterios(ponto: PontoMonitoramento) -> bool:
     return ponto.distancia_atencao_cm is not None
 
 
-def classificar(ponto: PontoMonitoramento, distancia_cm: float) -> str:
+def classificar(ponto: PontoMonitoramento, distancia_cm: float) -> TipoClassificacao:
     """Compara a distância com os critérios configurados no ponto."""
     if not possui_criterios(ponto):
-        return "sem_criterio"
+        return "verde"
     if distancia_cm <= float(ponto.distancia_critica_cm):
         return "vermelho"
     if distancia_cm <= float(ponto.distancia_alerta_cm):
@@ -56,6 +59,23 @@ def classificar(ponto: PontoMonitoramento, distancia_cm: float) -> str:
     if distancia_cm <= float(ponto.distancia_atencao_cm):
         return "amarelo"
     return "verde"
+
+
+def taxa_subida_cm_h(mais_recente: Medicao, anterior: Medicao) -> float | None:
+    """Calcula a subida média em cm/h; distância diminuindo significa água subindo."""
+    horario_recente = em_utc(mais_recente.medida_em)
+    horario_anterior = em_utc(anterior.medida_em)
+    if horario_recente is None or horario_anterior is None:
+        return None
+    horas = (horario_recente - horario_anterior).total_seconds() / 3600
+    if horas <= 0:
+        return None
+    return (float(anterior.distancia_cm) - float(mais_recente.distancia_cm)) / horas
+
+
+def elevar_classificacao(classificacao: TipoClassificacao) -> TipoClassificacao:
+    niveis: tuple[TipoClassificacao, ...] = ("verde", "amarelo", "laranja", "vermelho")
+    return niveis[min(niveis.index(classificacao) + 1, len(niveis) - 1)]
 
 
 @dataclass
@@ -167,12 +187,12 @@ def estado_do_ponto(sessao: Session, ponto: PontoMonitoramento, modo: str = "rea
     `situacao` é o que deve ser exibido:
     - sem_dados: nenhuma medição aproveitável;
     - desatualizado: a última medição passou do prazo do ponto e não confirma a condição atual;
-    - sem_criterio: há dado atual, mas o ponto não tem critérios configurados;
-    - verde, amarelo, laranja, vermelho: classificação pelos critérios do ponto.
+    - verde, amarelo, laranja, vermelho: classificação pelos critérios do ponto;
+      sem critérios configurados, uma leitura atual permanece verde.
     Uma ocorrência manual aberta prevalece sobre as medições reais.
     """
     agora = agora or agora_utc()
-    ultima = sessao.scalar(
+    historico = sessao.scalars(
         select(Medicao)
         .where(
             Medicao.ponto_id == ponto.id,
@@ -180,8 +200,9 @@ def estado_do_ponto(sessao: Session, ponto: PontoMonitoramento, modo: str = "rea
             Medicao.validade != "invalida",
         )
         .order_by(Medicao.medida_em.desc(), Medicao.id.desc())
-        .limit(1)
-    )
+        .limit(10)
+    ).all()
+    ultima = historico[0] if historico else None
     ultima_recebida = sessao.scalar(
         select(Medicao)
         .where(Medicao.ponto_id == ponto.id, Medicao.origem.in_(origens_do_modo(modo)))
@@ -201,11 +222,24 @@ def estado_do_ponto(sessao: Session, ponto: PontoMonitoramento, modo: str = "rea
         "desatualizado": False,
         "ultima_recebida_invalida": bool(ultima_recebida and ultima_recebida.validade == "invalida"),
         "ocorrencia": None,
+        "taxa_subida_cm_h": None,
     }
     if ultima:
         medida_em = em_utc(ultima.medida_em)
         desatualizado = agora - medida_em > timedelta(minutes=ponto.minutos_para_desatualizar)
         classificacao = classificar(ponto, float(ultima.distancia_cm))
+        anterior = next(
+            (leitura for leitura in historico[1:] if em_utc(leitura.medida_em) < medida_em),
+            None,
+        )
+        taxa_subida = taxa_subida_cm_h(ultima, anterior) if anterior else None
+        if (
+            not desatualizado
+            and possui_criterios(ponto)
+            and taxa_subida is not None
+            and taxa_subida >= LIMIAR_SUBIDA_RAPIDA_CM_H
+        ):
+            classificacao = elevar_classificacao(classificacao)
         estado.update(
             classificacao=classificacao,
             distancia_cm=float(ultima.distancia_cm),
@@ -214,6 +248,7 @@ def estado_do_ponto(sessao: Session, ponto: PontoMonitoramento, modo: str = "rea
             motivo_validade=ultima.motivo_validade,
             desatualizado=desatualizado,
             situacao="desatualizado" if desatualizado else classificacao,
+            taxa_subida_cm_h=taxa_subida,
         )
     if ocorrencia:
         estado["ocorrencia"] = {

@@ -1,7 +1,7 @@
 // Aba "Histórico de medições": tabela, gráfico, exportação e registro manual.
 import { api } from './api.js';
-import { estadoTela } from './estado.js';
-import { buscarPonto, carregarPontos, opcoesPontos } from './dados.js';
+import { estadoTela } from './estado.js?v=20261209-1';
+import { buscarPonto, carregarPontos, opcoesPontos } from './dados.js?v=20261209-1';
 import {
   NOMES_ORIGEM, NOMES_SITUACAO, NOMES_VALIDADE, baixarCsv, escaparHtml, formatarCm, formatarDataHora,
   graficoLinha, horarioCurto, numeroOuNulo, seloSituacao, seloValidade, valorCampo,

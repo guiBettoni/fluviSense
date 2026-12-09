@@ -6,8 +6,8 @@ export const NOMES_SITUACAO = {
   laranja: 'Alerta',
   vermelho: 'Crítico',
   sem_criterio: 'Sem critério',
-  desatualizado: 'Desatualizado',
-  sem_dados: 'Sem dados',
+  desatualizado: 'Sem dado atual',
+  sem_dados: 'Sem dado atual',
 };
 
 export const NOMES_VALIDADE = {
