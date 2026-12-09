@@ -79,7 +79,7 @@ Se for a primeira execução em um computador, a API, as dependências, o `.env`
 2. Na página inicial, veja o resumo de rios e pontos ativos.
 3. Abra **Mapa** para ver os pontos públicos e seus estados.
 4. Use as pílulas de rio e o seletor de situação ao mesmo tempo para filtrar a lista e os marcadores. O mapa público mostra somente pontos ativos e o fluxo real; simulações e configurações internas não são publicadas.
-5. Na Home, consulte a previsão de chuva para as próximas 24 horas, o pico de probabilidade, o vento e a temperatura. A previsão Open-Meteo classifica o risco meteorológico; se for Alerta ou Crítico, eleva um nível apenas pontos já em Atenção ou acima. São estimativas, não alertas oficiais.
+5. Na Home, consulte a previsão de chuva para as próximas 24 horas, o pico de probabilidade, o vento e a temperatura. A previsão Open-Meteo classifica o risco meteorológico; se for Alerta ou Crítico, eleva um nível apenas pontos já em Atenção ou acima. O cartão também mostra avisos oficiais do INMET para Palhoça, recebidos via Radar Meteorológico; essa integração é informativa e não altera a situação dos pontos. São fontes externas e podem divergir.
 
 Sem internet, a aplicação local ainda pode funcionar, mas o mapa-base do OpenStreetMap e alguns recursos externos podem não carregar.
 
@@ -188,7 +188,7 @@ Não. É um registro manual do operador baseado numa observação de campo. Enqu
 Cada ponto tem sua própria chave. A API compara a chave recebida com um hash guardado no banco; a chave original é exibida somente quando é gerada.
 
 **“O que foi testado?”**  
-A documentação registra uma suíte compacta de nove cenários automatizados da API. Ela cobre fluxos essenciais, mas não todos os requisitos nem a integração com sensor real. Os resultados históricos de testes mais amplos estão identificados como históricos, não como a suíte atual.
+A documentação registra 14 testes automatizados da API, executados em SQLite temporário. Eles cobrem login, medições, separação entre dados simulados e reais, atualidade das leituras e classificação, entre outros fluxos. Não cobrem todos os requisitos nem a integração com sensor real. Os resultados mais amplos de execuções anteriores estão identificados como históricos.
 
 ## 8. Limites importantes para explicar com honestidade
 
@@ -196,7 +196,7 @@ A documentação registra uma suíte compacta de nove cenários automatizados da
 - Não há previsão de enchentes, alerta oficial, notificações por WhatsApp ou substituição dos órgãos públicos.
 - Os critérios de classificação são configurados pelo operador e podem ser provisórios; não representam limites oficiais.
 - A aplicação local depende do PostgreSQL iniciado, embora o arquivo `.bat` inicie a API e o site.
-- O mapa-base e alguns recursos da interface dependem de internet. O card de clima também consulta a Open-Meteo; seus valores são dados meteorológicos estimados, não medições do sensor do rio.
+- O mapa-base e alguns recursos da interface dependem de internet. O card de clima consulta a Open-Meteo e os avisos do INMET via Radar Meteorológico; são dados externos, podem divergir e não são medições do sensor do rio.
 - Os testes automatizados verificam apenas parte do sistema; consulte [Validação](05-validacao.md) para o escopo exato.
 
 ## 9. Resumo para memorizar

@@ -441,20 +441,11 @@
       .slide-footer {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-end;
         min-height: 1.3rem;
         color: #475569;
         font-size: 0.48em;
         font-weight: 600;
-      }
-
-      .slide-footer::before {
-        margin-right: 0.65rem;
-        color: var(--azul-escuro);
-        content: "ADS";
-        font-size: 1.05em;
-        font-weight: 850;
-        letter-spacing: 0.08em;
       }
 
       .counter {
@@ -1000,7 +991,7 @@
             </p>
           </div>
         </div>
-        <footer class="slide-footer"><span>FluviSense · Palhoça/SC</span><span class="counter">01 / 14</span></footer>
+        <footer class="slide-footer"><span class="counter">01 / 14</span></footer>
       </section>
 
       <section class="slide" aria-labelledby="slide-2-title" aria-hidden="true">
@@ -1025,14 +1016,14 @@
           </div>
           <figure class="visual-slot has-image screenshot-slot">
             <img
-              src="documentos/tecnico/telas/01-inicio.png"
-              alt="Página inicial do FluviSense com resumo dos pontos e navegação"
+              src="documentos/tecnico/telas/01-inicio-atual.png"
+              alt="Página inicial atual do FluviSense com resumo dos pontos, cartões meteorológicos e aviso do INMET"
             />
             <figcaption>Tela inicial do FluviSense</figcaption>
           </figure>
         </div>
         <footer class="slide-footer">
-          <span>Localidades de referência para teste</span><span class="counter">02 / 14</span>
+          <span class="counter">02 / 14</span>
         </footer>
       </section>
 
@@ -1058,7 +1049,7 @@
           </figure>
         </div>
         <footer class="slide-footer">
-          <span>Requisitos: documentos/tecnico/02-requisitos.md</span><span class="counter">03 / 14</span>
+          <span class="counter">03 / 14</span>
         </footer>
       </section>
 
@@ -1083,7 +1074,7 @@
           </figure>
         </div>
         <footer class="slide-footer">
-          <span>Casos de uso do sistema atual</span><span class="counter">04 / 14</span>
+          <span class="counter">04 / 14</span>
         </footer>
       </section>
 
@@ -1112,7 +1103,7 @@
           </figure>
         </div>
         <footer class="slide-footer">
-          <span>Modelos: api/app/modelos.py · Serviços: api/app/servicos/</span><span class="counter">05 / 14</span>
+          <span class="counter">05 / 14</span>
         </footer>
       </section>
 
@@ -1140,7 +1131,7 @@
           </figure>
         </div>
         <footer class="slide-footer">
-          <span>Fonte: migrações e api/app/modelos.py</span><span class="counter">06 / 14</span>
+          <span class="counter">06 / 14</span>
         </footer>
       </section>
 
@@ -1150,9 +1141,9 @@
           <h2 id="slide-7-title">Testes automatizados da API</h2>
         </header>
         <div class="slide-content test-layout">
-          <div class="test-summary" aria-label="Resultado documentado da suíte compacta">
-            <div class="test-result"><span>Cenários executados</span><strong>9</strong></div>
-            <div class="test-result"><span>Aprovados</span><strong>9</strong></div>
+          <div class="test-summary" aria-label="Resultado da última execução documentada da suíte da API">
+            <div class="test-result"><span>Testes executados</span><strong>14</strong></div>
+            <div class="test-result"><span>Aprovados</span><strong>14</strong></div>
             <div class="test-result"><span>Falhas</span><strong>0</strong></div>
             <div class="test-result"><span>Ambiente</span><strong>SQLite</strong></div>
           </div>
@@ -1165,12 +1156,13 @@
               <li>Separação entre medições simuladas e situação pública.</li>
               <li>Preservação do histórico real do ponto.</li>
               <li>Proteções do script de criação do banco local.</li>
+              <li>Atualidade das leituras e classificação por subida rápida.</li>
             </ul>
-            <p class="test-date">Execução documentada em 08/12/2026, com pytest e banco temporário.</p>
+            <p class="test-date">Última execução documentada: 08/12/2026, com pytest e SQLite temporário.</p>
           </div>
         </div>
         <footer class="slide-footer">
-          <span>Resultado documentado · documentos/tecnico/05-validacao.md</span><span class="counter">07 / 14</span>
+          <span class="counter">07 / 14</span>
         </footer>
       </section>
 
@@ -1202,14 +1194,14 @@
               <strong>RNF05 · Reprodutibilidade</strong>
               <p>Script de banco recusa servidor remoto e evita alterar uma base já existente.</p>
             </article>
+            <article class="trace-item">
+              <strong>RF03 · RF04 · Classificação</strong>
+              <p>Leitura vencida, prazo ajustável por ponto e elevação de situação diante de subida rápida.</p>
+            </article>
           </div>
-          <p class="trace-note">
-            Estes testes cobrem parte dos requisitos. Como a matriz oficial da EAD 08 não está nos arquivos do projeto,
-            não é possível calcular a cobertura completa.
-          </p>
         </div>
         <footer class="slide-footer">
-          <span>Fonte: api/tests/test_fluxos_essenciais.py</span><span class="counter">08 / 14</span>
+          <span class="counter">08 / 14</span>
         </footer>
       </section>
 
@@ -1241,7 +1233,7 @@
           </aside>
         </div>
         <footer class="slide-footer">
-          <span>Uso complementar · Defesa Civil 199 · Bombeiros 193</span><span class="counter">09 / 14</span>
+          <span class="counter">09 / 14</span>
         </footer>
       </section>
 
@@ -1280,7 +1272,7 @@
           </figure>
         </div>
         <footer class="slide-footer">
-          <span>CID: confidencialidade · integridade · disponibilidade</span><span class="counter">10 / 14</span>
+          <span class="counter">10 / 14</span>
         </footer>
       </section>
 
@@ -1312,7 +1304,7 @@
             <figcaption>Rios e pontos · cadastro e critérios por ponto</figcaption>
           </figure>
         </div>
-        <footer class="slide-footer"><span>Rotas sob o prefixo /api</span><span class="counter">11 / 14</span></footer>
+        <footer class="slide-footer"><span class="counter">11 / 14</span></footer>
       </section>
 
       <section class="slide" aria-labelledby="slide-12-title" aria-hidden="true">
@@ -1335,7 +1327,7 @@
           </article>
         </div>
         <footer class="slide-footer">
-          <span>Os pontos atuais são referências de teste</span><span class="counter">12 / 14</span>
+          <span class="counter">12 / 14</span>
         </footer>
       </section>
 
@@ -1358,7 +1350,7 @@
           <button class="demo-link" type="button" data-slide-target="13">Ir para a demonstração →</button>
         </div>
         <footer class="slide-footer">
-          <span>FluviSense · Projeto Integrador II</span><span class="counter">13 / 14</span>
+          <span class="counter">13 / 14</span>
         </footer>
       </section>
 
@@ -1382,7 +1374,7 @@
           </article>
           <p class="demo-caveat">Os dados apresentados são de demonstração, não de sensores físicos instalados.</p>
         </div>
-        <footer class="slide-footer"><span>Demonstração · FluviSense</span><span class="counter">14 / 14</span></footer>
+        <footer class="slide-footer"><span class="counter">14 / 14</span></footer>
       </section>
     </main>
 

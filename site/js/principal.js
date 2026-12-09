@@ -2,16 +2,16 @@
 import { inserirIcones } from './icones.js';
 import { alternarTema, iniciarTema } from './tema.js';
 import { fecharDialogo } from './interface.js';
-import { alternarMenu, abrirPontoNoMapa, focarConteudo, iniciarNavegacao, irPara, mostrarAba } from './navegacao.js?v=20261209-2';
+import { alternarMenu, abrirPontoNoMapa, focarConteudo, iniciarNavegacao, irPara, mostrarAba } from './navegacao.js?v=20261209-6';
 import { entrar, sair } from './autenticacao.js?v=20261209-1';
-import { aplicarFiltros, focarPonto, mostrarMapa, mostrarNumerosInicio } from './mapa.js?v=20261209-1';
-import { escolherModoPainel, mostrarPainel } from './painel.js?v=20261209-2';
+import { aplicarFiltros, focarPonto, mostrarMapa, mostrarNumerosInicio } from './mapa.js?v=20261209-2';
+import { escolherModoPainel, mostrarPainel } from './painel.js?v=20261209-6';
 import {
   abrirFormularioPonto, abrirFormularioRio, copiarChaveSensor, desativarPonto, excluirPonto, excluirRio,
   gerarChaveSensor, mostrarAbaPontos, reativarPonto, salvarPonto, salvarRio,
 } from './pontos.js?v=20261209-1';
 import { abrirFormularioMedicao, carregarHistorico, exportarHistorico, mostrarAbaMedicoes, salvarMedicao, selecionarPeriodoHistorico } from './medicoes.js?v=20261209-1';
-import { carregarClima } from './clima.js?v=20261209-2';
+import { carregarClima } from './clima.js?v=20261209-6';
 import { apagarSimulacao, atualizarDicaCenario, gerarSimulacao, mostrarSituacaoSimulada } from './simulacao.js?v=20261209-1';
 import { abrirFormularioOcorrencia, encerrarOcorrencia, mostrarOcorrencias, salvarOcorrencia } from './ocorrencias.js?v=20261209-1';
 import { exportarAuditoria, mostrarAuditoria } from './auditoria.js';

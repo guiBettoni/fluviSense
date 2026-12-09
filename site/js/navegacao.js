@@ -1,8 +1,8 @@
 // Navegação entre as páginas (início, mapa, login, painel) e entre as abas do painel.
 import { sessao } from './api.js';
 import { estadoTela } from './estado.js?v=20261209-1';
-import { iniciarMapa, mostrarMapa, mostrarNumerosInicio, prepararFocoPonto } from './mapa.js?v=20261209-1';
-import { mostrarPainel } from './painel.js?v=20261209-2';
+import { iniciarMapa, mostrarMapa, mostrarNumerosInicio, prepararFocoPonto } from './mapa.js?v=20261209-2';
+import { mostrarPainel } from './painel.js?v=20261209-6';
 import { mostrarAbaPontos } from './pontos.js?v=20261209-1';
 import { mostrarAbaMedicoes } from './medicoes.js?v=20261209-1';
 import { mostrarAbaSimulacao } from './simulacao.js?v=20261209-1';
@@ -10,7 +10,7 @@ import { mostrarOcorrencias } from './ocorrencias.js?v=20261209-1';
 import { mostrarAuditoria } from './auditoria.js';
 import { mostrarOperador } from './autenticacao.js?v=20261209-1';
 import { avisar, fecharDialogo } from './interface.js';
-import { carregarClima } from './clima.js?v=20261209-2';
+import { carregarClima } from './clima.js?v=20261209-6';
 
 const ABAS = {
   situacao: { titulo: 'Situação dos pontos', mostrar: mostrarPainel },

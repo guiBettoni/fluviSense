@@ -2,7 +2,7 @@
 
 ## Suíte compacta atual (08/12/2026)
 
-A suíte automatizada da API foi reduzida para **9 cenários essenciais**, reunidos em `api/tests/test_fluxos_essenciais.py`. Na execução local com pytest e SQLite temporário, **9 passaram**. Ela cobre login, bloqueio após tentativas erradas, acesso protegido, registro de medição, leitura inválida, separação entre dados simulados e reais, preservação do histórico e proteções do script de criação do banco.
+A suíte atual reúne **14 testes**: 9 em `api/tests/test_fluxos_essenciais.py` e 5 em `api/tests/test_classificacao_situacao.py`. Na última execução documentada, em 08/12/2026, **14 passaram** com pytest e SQLite temporário. Os testes cobrem login e bloqueio, acesso protegido, medições válidas e inválidas, separação entre dados simulados e reais, preservação do histórico, proteções do script de criação, atualidade das leituras e classificação diante de subida rápida.
 
 Esta suíte é intencionalmente parcial: não testa todos os requisitos, não aplica as migrações em PostgreSQL e não valida sensores ou medições de rios reais. O teste de interface é separado e seus resultados abaixo são históricos.
 

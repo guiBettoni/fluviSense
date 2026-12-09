@@ -230,13 +230,18 @@ export async function mostrarNumerosInicio() {
           const rio = escaparHtml(ponto.rio_nome || 'Rio não informado');
           const local = escaparHtml(ponto.nome);
           const situacao = aplicarRiscoMeteorologico(ponto.estado.situacao, Boolean(ponto.estado.ocorrencia));
+          const semDadoAtual = ['sem_dados', 'desatualizado'].includes(ponto.estado.situacao);
+          const ultimaLeitura = resumoUltimaLeitura(ponto.estado);
+          const nomeSituacao = NOMES_SITUACAO[situacao] || 'Sem dado atual';
           return `
-            <button class="inicio-ponto" type="button" onclick="abrirPontoNoMapa(${Number(ponto.id)})" aria-label="Ver ${rio}, ponto ${local}, no mapa">
+            <button class="inicio-ponto" type="button" onclick="abrirPontoNoMapa(${Number(ponto.id)})" aria-label="Ver ${rio}, ponto ${local}, situação ${escaparHtml(nomeSituacao)}${semDadoAtual ? `. ${escaparHtml(ultimaLeitura)}` : ''}, no mapa">
               <span class="inicio-ponto-icone">${icone('local')}</span>
               <span class="inicio-ponto-dados">
                 <span class="inicio-ponto-rio">${rio}</span>
                 <span class="inicio-ponto-local">${local}</span>
-                <span class="inicio-ponto-nota">Ponto de referência</span>
+                ${semDadoAtual
+                  ? `<span class="inicio-ponto-ultima-leitura">${escaparHtml(ultimaLeitura)}</span>`
+                  : '<span class="inicio-ponto-nota">Ponto de referência</span>'}
                 <span class="inicio-ponto-status">${seloSituacao(situacao)}</span>
               </span>
               <span class="inicio-ponto-acesso">${icone('seta-direita')}</span>
@@ -250,4 +255,13 @@ export async function mostrarNumerosInicio() {
       rede.innerHTML = blocoErro(erro.message, 'mostrarNumerosInicio()');
     }
   }
+}
+
+function resumoUltimaLeitura(estado) {
+  const dados = [];
+  if (estado.medida_em) dados.push(formatarDataHora(estado.medida_em));
+  if (estado.distancia_cm !== null && estado.distancia_cm !== undefined) dados.push(formatarCm(estado.distancia_cm));
+  if (dados.length) return `Última leitura válida: ${dados.join(' · ')}`;
+  if (estado.ultima_recebida_invalida) return 'Última leitura recebida foi inválida';
+  return 'Nenhuma leitura registrada';
 }

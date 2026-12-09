@@ -1,7 +1,7 @@
 /* Estilos específicos de cada página. */
 
 /* ---------- Início ---------- */
-.destaque { padding-top: var(--espaco-12); padding-bottom: var(--espaco-8); }
+.destaque { padding-top: var(--espaco-6); padding-bottom: var(--espaco-6); }
 .destaque-grade { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--espaco-10); align-items: center; }
 .destaque .sobretitulo { display: inline-flex; align-items: center; gap: var(--espaco-2); color: var(--cor-marca-texto); font-weight: var(--peso-seminegrito); }
 .destaque h1 { margin-top: var(--espaco-3); font-size: var(--tamanho-destaque); line-height: var(--linha-destaque); letter-spacing: -0.01em; }
@@ -10,7 +10,7 @@
 .destaque-imagem {
   position: relative;
   min-width: 0;
-  aspect-ratio: 4 / 3;
+  height: clamp(240px, 20vw, 260px);
   margin: 0;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -95,6 +95,7 @@
 .inicio-ponto-rio { font-size: var(--tamanho-corpo-g); font-weight: var(--peso-seminegrito); line-height: var(--linha-corpo-g); }
 .inicio-ponto-local { color: var(--cor-texto-2); }
 .inicio-ponto-nota { color: var(--cor-texto-3); font-size: var(--tamanho-pequeno); line-height: var(--linha-pequeno); }
+.inicio-ponto-ultima-leitura { color: var(--cor-texto-2); font-size: var(--tamanho-pequeno); line-height: var(--linha-pequeno); }
 .inicio-ponto-status { justify-self: start; margin-top: var(--espaco-1); }
 .inicio-ponto-acesso { display: grid; justify-items: end; padding-top: var(--espaco-1); color: var(--cor-texto-3); }
 .inicio-ponto-acesso > .icone { width: 16px; height: 16px; }
@@ -171,17 +172,66 @@
 .tendencia-estavel { color: var(--situacao-normal-texto); }
 .tendencia-neutra { color: var(--cor-texto-3); }
 .clima-cartao { overflow: hidden; }
+.clima-cabecalho { align-items: flex-start; gap: var(--espaco-3); }
+.clima-subtitulo { margin: var(--espaco-1) 0 0; color: var(--cor-texto-3); font-size: var(--tamanho-pequeno); }
+.clima-atualizacao { flex: none; padding: var(--espaco-1) var(--espaco-2); border-radius: var(--raio-m); background: var(--cor-fundo-camada); color: var(--cor-texto-3); font-size: var(--tamanho-pequeno); white-space: nowrap; }
+.alertas-inmet { display: grid; gap: var(--espaco-2); padding: 0 var(--espaco-4) var(--espaco-4); }
+.alertas-inmet[hidden] { display: none; }
+.alerta-inmet { display: grid; gap: var(--espaco-2); padding: var(--espaco-4); border: 1px solid; border-radius: var(--raio-g); }
+.alerta-inmet--nivel-1 { color: var(--situacao-atencao-texto); background: var(--situacao-atencao-fundo); border-color: var(--situacao-atencao-borda); }
+.alerta-inmet--nivel-2 { color: var(--situacao-alerta-texto); background: var(--situacao-alerta-fundo); border-color: var(--situacao-alerta-borda); }
+.alerta-inmet--nivel-3 { color: var(--situacao-critico-texto); background: var(--situacao-critico-fundo); border-color: var(--situacao-critico-borda); }
+.alerta-inmet-cabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-2); }
+.alerta-inmet-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); }
+.alerta-inmet-titulo h3 { margin: 0; font-size: var(--tamanho-corpo-g); }
+.alerta-inmet-selo { padding: 2px var(--espaco-2); border-radius: var(--raio-p); background: currentColor; font-size: var(--tamanho-pequeno); font-weight: var(--peso-negrito); }
+.alerta-inmet-selo span { color: var(--cor-fundo-cartao); }
+.alerta-inmet-validade, .alerta-inmet-descricao { margin: 0; font-size: var(--tamanho-pequeno); line-height: var(--linha-corpo); }
+.alerta-inmet-acoes { padding-top: var(--espaco-2); border-top: 1px solid var(--cor-borda-3); }
+.alerta-inmet-acoes summary { width: fit-content; cursor: pointer; font-size: var(--tamanho-pequeno); font-weight: var(--peso-seminegrito); }
+.alerta-inmet-acoes ul { display: grid; gap: var(--espaco-2); margin: var(--espaco-2) 0 0; padding-left: var(--espaco-5); font-size: var(--tamanho-pequeno); line-height: var(--linha-corpo); }
+.alerta-inmet-fonte { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); padding-top: var(--espaco-2); border-top: 1px solid var(--cor-borda-3); font-size: var(--tamanho-pequeno); }
+.alerta-inmet-fonte small { color: var(--cor-texto-2); }
+.alerta-inmet-fonte a { margin-left: auto; color: var(--cor-marca-texto); }
+.alerta-inmet-secundarios { overflow: hidden; border: 1px solid var(--cor-borda-3); border-radius: var(--raio-g); background: var(--cor-fundo-camada); }
+.alerta-inmet-secundarios summary { display: flex; min-width: 0; justify-content: space-between; align-items: center; gap: var(--espaco-2); padding: var(--espaco-3) var(--espaco-4); cursor: pointer; color: var(--cor-texto-1); font-size: var(--tamanho-pequeno); font-weight: var(--peso-seminegrito); list-style: none; }
+.alerta-inmet-resumo { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alerta-inmet-secundarios summary::-webkit-details-marker { display: none; }
+.alerta-inmet-secundarios summary::after { content: '⌄'; color: var(--cor-texto-3); font-size: var(--tamanho-corpo-g); }
+.alerta-inmet-secundarios[open] summary::after { content: '⌃'; }
+.alerta-inmet-lista { display: grid; gap: var(--espaco-2); padding: 0 var(--espaco-3) var(--espaco-3); }
+.alerta-inmet-mini { padding: var(--espaco-3); border: 1px solid var(--cor-borda-3); border-left: 3px solid var(--situacao-atencao-solido); border-radius: var(--raio-m); background: var(--cor-fundo-cartao); }
+.alerta-inmet-mini--nivel-2 { border-left-color: var(--situacao-alerta-solido); }
+.alerta-inmet-mini--nivel-3 { border-left-color: var(--situacao-critico-solido); }
+.alerta-inmet-mini strong { color: var(--cor-texto-1); font-size: var(--tamanho-pequeno); }
+.alerta-inmet-mini p, .alerta-inmet-mini small { margin: var(--espaco-1) 0 0; color: var(--cor-texto-2); font-size: var(--tamanho-pequeno); line-height: var(--linha-corpo); }
 .clima-conteudo { display: grid; gap: var(--espaco-2); }
-.clima-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espaco-3); }
+.clima-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: var(--espaco-3); }
 .clima-metrica { display: grid; align-content: center; gap: var(--espaco-1); min-width: 0; padding: var(--espaco-3); border: 1px solid var(--cor-borda-3); border-radius: var(--raio-m); background: var(--cor-fundo-camada); }
 .clima-metrica > span { color: var(--cor-texto-3); font-size: var(--tamanho-pequeno); line-height: var(--linha-pequeno); }
 .clima-metrica strong { font-size: var(--tamanho-corpo-g); font-variant-numeric: tabular-nums; }
 .clima-metrica small { color: var(--cor-texto-2); font-size: var(--tamanho-pequeno); font-weight: var(--peso-normal); }
+.clima-metrica-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--espaco-1); }
+.clima-metrica-chuva { border-color: var(--situacao-informacao-borda); background: var(--situacao-informacao-fundo); }
+.clima-metrica .clima-valor { display: block; font-size: var(--tamanho-destaque); line-height: var(--linha-destaque); }
+.clima-metrica-chuva .clima-valor { color: var(--situacao-informacao-texto); }
+.clima-metrica-chuva .clima-valor small { font-size: var(--tamanho-corpo-g); }
+.clima-metrica .clima-valor small { font-size: var(--tamanho-corpo-g); }
+.clima-probabilidade { color: var(--situacao-informacao-texto); font-size: var(--tamanho-pequeno); font-weight: var(--peso-seminegrito); }
+.clima-detalhe { margin: 0; color: var(--cor-texto-2); font-size: var(--tamanho-pequeno); line-height: var(--linha-pequeno); }
 .clima-atualizado { color: var(--cor-texto-3); font-size: var(--tamanho-pequeno); }
+.clima-fontes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--espaco-2); padding-top: var(--espaco-2); border-top: 1px solid var(--cor-borda-3); color: var(--cor-texto-3); font-size: var(--tamanho-pequeno); }
+.clima-fontes a { color: var(--cor-marca-texto); }
 .clima-erro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); }
 .clima-erro p { color: var(--situacao-critico-texto); }
 .clima-aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); color: var(--cor-texto-3); font-size: var(--tamanho-pequeno); }
 .historico-periodos { flex: none; }
+
+@media (max-width: 600px) {
+  .clima-cabecalho { flex-direction: column; }
+  .clima-grade { grid-template-columns: 1fr; }
+  .alertas-inmet { padding-inline: var(--espaco-3); }
+}
 
 .mapa-marcador { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: var(--sombra-8); }
 .mapa-marcador.verde { background: var(--situacao-normal-solido); }

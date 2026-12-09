@@ -23,8 +23,8 @@
   <link rel="stylesheet" href="css/base.css?v=20261028" />
   <link rel="stylesheet" href="css/componentes.css?v=20261028" />
   <link rel="stylesheet" href="css/estrutura.css?v=20261028" />
-  <link rel="stylesheet" href="css/paginas.css?v=20261209-2" />
-  <link rel="stylesheet" href="css/responsivo.css?v=20261208-5" />
+  <link rel="stylesheet" href="css/paginas.css?v=20261209-5" />
+  <link rel="stylesheet" href="css/responsivo.css?v=20261209-6" />
 </head>
 <body>
   <a class="pular-conteudo" href="#conteudo" onclick="focarConteudo(event)">Pular para o conteúdo</a>
@@ -85,14 +85,17 @@
 
       <section class="secao conteiner" aria-labelledby="inicio-clima-titulo">
         <div class="cartao clima-cartao">
-          <div class="cartao-cabecalho">
+          <div class="cartao-cabecalho clima-cabecalho">
             <div>
               <h2 id="inicio-clima-titulo">Previsão e Tempo — Palhoça, SC</h2>
+              <p class="clima-subtitulo">Condições atuais, chuva prevista e avisos meteorológicos.</p>
             </div>
+            <span class="clima-atualizacao">Atualizando condições...</span>
           </div>
           <div class="cartao-corpo clima-conteudo" id="clima-conteudo-inicio" aria-live="polite" aria-busy="true">
             <p class="texto-apagado">Carregando condições climáticas...</p>
           </div>
+          <div id="banner-alerta-inmet-inicio" class="alertas-inmet" aria-live="polite" hidden></div>
         </div>
       </section>
 
@@ -226,12 +229,17 @@
               <div class="cartao numero-bloco neutro"><span class="numero-icone"><span data-icone="relogio"></span></span><span class="numero-valor" id="painel-sem-atual">–</span><span class="numero-rotulo">Sem dado atual</span></div>
             </div>
             <section class="cartao clima-cartao" aria-labelledby="clima-titulo">
-              <div class="cartao-cabecalho">
-                <div><h2 id="clima-titulo">Previsão e Tempo — Palhoça, SC</h2></div>
+              <div class="cartao-cabecalho clima-cabecalho">
+                <div>
+                  <h2 id="clima-titulo">Previsão e Tempo — Palhoça, SC</h2>
+                  <p class="clima-subtitulo">Condições atuais, chuva prevista e avisos meteorológicos.</p>
+                </div>
+                <span class="clima-atualizacao">Atualizando condições...</span>
               </div>
               <div class="cartao-corpo clima-conteudo" id="clima-conteudo" aria-live="polite" aria-busy="true">
                 <p class="texto-apagado">Carregando condições climáticas...</p>
               </div>
+              <div id="banner-alerta-inmet-painel" class="alertas-inmet" aria-live="polite" hidden></div>
             </section>
             <div class="cartao">
               <div class="cartao-cabecalho">
@@ -414,7 +422,7 @@
   </script>
   <!-- integrity: o navegador só executa o arquivo se ele for idêntico ao original do Leaflet 1.9.4 -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-  <script type="module" src="js/principal.js?v=20261209-2"></script>
+  <script type="module" src="js/principal.js?v=20261209-6"></script>
   <!-- VLibras (tradução para Libras, do governo federal). Os atributos e classes abaixo são exigidos pelo próprio VLibras. -->
   <div vw class="enabled">
     <div vw-access-button class="active"></div>

@@ -89,10 +89,10 @@ Depois de preparar o banco e criar o operador, execute `iniciar_fluvisense.bat` 
 Na pasta `api`, com o ambiente ativado:
 
 ```bash
-pytest                       # 9 cenários essenciais, em SQLite temporário
+pytest                       # 14 testes da API, em SQLite temporário
 ```
 
-A suíte compacta cobre login e bloqueio, uma rota protegida, registro de medição, leitura inválida, separação entre simulado e real, preservação do histórico e proteções básicas do script de criação do banco. Ela não cobre todos os requisitos nem testa sensores ou rios reais. Resultados de uma suíte mais ampla executada anteriormente estão registrados como histórico em `documentos/tecnico/05-validacao.md`.
+A suíte atual reúne 14 testes em dois arquivos. Ela cobre login e bloqueio, rota protegida, medições válidas e inválidas, separação entre dados simulados e reais, preservação do histórico, proteções do script de criação e regras de atualidade e classificação. Não cobre todos os requisitos nem testa sensores ou rios reais. Resultados de uma suíte mais ampla executada anteriormente estão registrados como históricos em `documentos/tecnico/05-validacao.md`.
 
 Teste da interface (opcional). Ele grava rios, pontos e medições de teste, então use um banco **só para testes**, nunca o de produção:
 

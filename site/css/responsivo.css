@@ -15,7 +15,7 @@
   .moldura-conteudo { padding: var(--espaco-5); }
   .duas-colunas { grid-template-columns: 1fr; }
   .destaque-grade { grid-template-columns: 1fr; }
-  .destaque-imagem { aspect-ratio: 16 / 9; }
+  .destaque-imagem { height: clamp(220px, 34vw, 260px); }
   .mapa-estrutura { grid-template-columns: 1fr; height: auto; }
   .mapa-tela { height: 55vh; }
   .mapa-lateral { border-left: 0; border-top: 1px solid var(--cor-borda-3); }
@@ -53,9 +53,9 @@
   .cabecalho .nav-rotulo { display: none; }
   .marca .marca-sub { display: none; }
   .conteiner { padding: 0 var(--espaco-4); }
-  .destaque { padding-top: var(--espaco-8); padding-bottom: var(--espaco-6); }
+  .destaque { padding-top: var(--espaco-5); padding-bottom: var(--espaco-5); }
   .destaque h1 { font-size: var(--tamanho-titulo); line-height: var(--linha-titulo); }
-  .destaque-imagem { aspect-ratio: 16 / 10; }
+  .destaque-imagem { height: auto; aspect-ratio: 16 / 10; }
   .inicio-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .inicio-metrica { min-height: 88px; padding: var(--espaco-3) var(--espaco-4); }
   .inicio-metrica:nth-child(3) { border-top: 1px solid var(--cor-borda-3); border-left: 0; }

@@ -5,7 +5,7 @@ import { aplicarRiscoMeteorologico, estadoTela } from './estado.js?v=20261209-1'
 import { carregarPontos } from './dados.js?v=20261209-1';
 import { escaparHtml, formatarCm, formatarDataHora, seloSituacao, seloValidade } from './formatacao.js';
 import { blocoCarregando, blocoErro, blocoEstado, linhaEstado } from './interface.js';
-import { carregarClima } from './clima.js?v=20261209-2';
+import { carregarClima } from './clima.js?v=20261209-6';
 
 const COLUNAS = 7;
 let atualizacao = null;
